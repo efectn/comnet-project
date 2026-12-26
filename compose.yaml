@@ -1,0 +1,47 @@
+services:
+  app1:
+    image: python:3.13.9-alpine3.22
+    user: "65534:65534"
+    command: ["python", "/app/server.py"]
+    volumes:
+      - ./src/web:/app:ro
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8080/health', timeout=1)"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+      start_period: 2s
+    environment:
+      APP_ID: app1
+
+  app2:
+    image: python:3.13.9-alpine3.22
+    user: "65534:65534"
+    command: ["python", "/app/server.py"]
+    volumes:
+      - ./src/web:/app:ro
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8080/health', timeout=1)"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+      start_period: 2s
+    environment:
+      APP_ID: app2
+
+networks:
+  users:
+    ipam:
+      config:
+        - subnet: ${USERS_SUBNET:-10.77.10.0/24}
+  devices:
+    ipam:
+      config:
+        - subnet: ${DEVICES_SUBNET:-10.77.20.0/24}
+  backend:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${BACKEND_SUBNET:-10.77.30.0/24}
