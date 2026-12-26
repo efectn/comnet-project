@@ -1,19 +1,20 @@
 services:
   client1:
+    init: true
+    image: ${COMPOSE_PROJECT_NAME}-client:1.0.0
     build: ./src/client
     pull_policy: build
     environment:
       PORTAL: portal.${GROUP_ID:-g10}.test
     networks: [users]
-    image: ${COMPOSE_PROJECT_NAME}-client1:1.0.0
 
   client2:
-    build: ./src/client
-    pull_policy: build
+    init: true
+    image: ${COMPOSE_PROJECT_NAME}-client:1.0.0
+    pull_policy: never
     environment:
       PORTAL: portal.${GROUP_ID:-g10}.test
     networks: [users]
-    image: ${COMPOSE_PROJECT_NAME}-client2:1.0.0
 
   proxy:
     image: caddy:2.10.2-alpine
@@ -39,6 +40,7 @@ services:
       retries: 10
 
   app1:
+    init: true
     image: python:3.13.9-alpine3.22
     user: "65534:65534"
     command: ["python", "/app/server.py"]
@@ -55,6 +57,7 @@ services:
       APP_ID: app1
 
   app2:
+    init: true
     image: python:3.13.9-alpine3.22
     user: "65534:65534"
     command: ["python", "/app/server.py"]
