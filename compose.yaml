@@ -1,4 +1,43 @@
 services:
+  client1:
+    build: ./src/client
+    pull_policy: build
+    environment:
+      PORTAL: portal.${GROUP_ID:-g10}.test
+    networks: [users]
+    image: ${COMPOSE_PROJECT_NAME}-client1:1.0.0
+
+  client2:
+    build: ./src/client
+    pull_policy: build
+    environment:
+      PORTAL: portal.${GROUP_ID:-g10}.test
+    networks: [users]
+    image: ${COMPOSE_PROJECT_NAME}-client2:1.0.0
+
+  proxy:
+    image: caddy:2.10.2-alpine
+    environment:
+      GROUP_ID: ${GROUP_ID:-g10}
+    sysctls:
+      net.ipv4.ip_forward: "0"
+    volumes:
+      - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    networks:
+      users:
+        aliases: ["portal.${GROUP_ID:-g10}.test"]
+      backend: {}
+    depends_on:
+      app1:
+        condition: service_healthy
+      app2:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "test", "-s", "/data/caddy/pki/authorities/local/root.crt"]
+      interval: 2s
+      retries: 10
+
   app1:
     image: python:3.13.9-alpine3.22
     user: "65534:65534"
@@ -45,3 +84,6 @@ networks:
     ipam:
       config:
         - subnet: ${BACKEND_SUBNET:-10.77.30.0/24}
+
+volumes:
+  caddy_data:
