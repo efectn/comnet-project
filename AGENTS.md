@@ -1,7 +1,8 @@
 # Akıllı Kampüs Ağı — Grup 10
 
 Her aşamanın sonunda bu dosyadaki ağ şemasını, tamamlanan işleri ve
-kanıt bağlantılarını güncelleyin. Kapsamı belirlerken proje PDF'sini esas alın.
+kanıt bağlantılarını güncelleyin. Sonraki aşamaları etkileyen sorunları ve
+çözümlerini geliştirme notlarına ekleyin. Kapsamı belirlerken proje PDF'sini esas alın.
 
 ## Mevcut durum
 
@@ -33,6 +34,27 @@ flowchart LR
   Servisler birbirini Docker DNS üzerinden bulur. IP adresleri değişebilir.
 - İlk kurulumda Compose, henüz üyesi bulunmayan `devices` ağını atladı.
   Başlatma ve durdurma betiklerinde `--all-resources` seçeneği bu yüzden var.
+
+## Geliştirme notları
+
+- **Kesinti deneyi öncesinde** uygulama ve istemci servislerinde `init: true`
+  ayarını koruyun. İlk denemede `docker compose stop app1 client1` 10,255 saniye
+  sürdü ve iki süreç de zorla sonlandırıldı (çıkış kodu 137). `init: true`
+  ile aynı komut 0,166 saniye sürdü (çıkış kodu 143). Bu süreler tek bir
+  yerel ölçüme ait. Deneyde durdurma komutunun verildiği ve servisin
+  durduğu anları ayrı kaydedin.
+- **İstemci imajını** `client1` derler. `client2` aynı yerel imajı kullanır.
+  Temiz kurulumda doğrudan `client2` başlatılırsa imaj bulunamayabilir.
+- **İstemcileri yeniden oluşturduğunuzda** (örneğin `NET_ADMIN` ekledikten
+  sonra) `./scripts/up.sh` çalıştırın. Betik Caddy'nin kök sertifikasını
+  iki istemcinin de güven deposuna yükler. Özel anahtar proxy'de kalır.
+- **Yük dağıtımını sınarken** `./scripts/check.sh` ile aynı anda portala başka
+  istek göndermeyin. Ek istekler beklenen sırayı değiştirir. Betik ayrıca
+  [Caddy erişim kayıtlarında](evidence/20261226T231002Z-9SIwn7/proxy.log)
+  her iki istemci için HTTP 200 yanıtı arar.
+- **Paket yakalamak için** ana makinede TShark kurulu olmalı.
+  `./scripts/capture.sh` paketleri `client1` içinde tcpdump ile yakalar,
+  ardından ana makinede TShark ile inceler.
 
 ## Görev 1–4 için kanıtlar
 
