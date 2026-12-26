@@ -69,6 +69,11 @@ for client in client1 client2; do
     echo "${replies[*]}"
     [[ ${replies[*]} == "app1 app2 app1 app2" || ${replies[*]} == "app2 app1 app2 app1" ]]
 
+    client_ip=$(ip_of "$client" users)
+    docker compose logs --since "$since" --no-log-prefix proxy |
+        grep -F '"logger":"http.log.access"' | grep -F "\"remote_ip\":\"$client_ip\"" |
+        grep -F '"status":200' | tail -n 1
+
     for app in app1 app2; do
         url="http://$(ip_of "$app" backend):8080/health"
         echo "proxy -> $app $url"

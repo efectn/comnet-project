@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if ! command -v tshark >/dev/null; then
+    echo "Install tshark to inspect packet captures." >&2
+    exit 1
+fi
+
 mkdir -p evidence
 out=$(mktemp -d "evidence/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")
 echo "$out"
