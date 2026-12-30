@@ -6,9 +6,9 @@ kanıt bağlantılarını güncelleyin. Sonraki aşamaları etkileyen sorunları
 
 ## Mevcut durum
 
-Görev 1–4 tamamlandı; Görev 5 ve Görev 6'nın MQTT veri toplama bölümü (Aşama 2)
-kodlandı. Dokuz servis tanımlı ve tüm üç ağ kullanımda. Şemadaki ağ geçitleri
-varsayılan kuruluma aittir.
+Görev 1–5 ve Görev 6'nın MQTT veri toplama bölümü (Aşama 2) tamamlandı ve
+doğrulandı. Dokuz servis tanımlı ve tüm üç ağ kullanımda. Şemadaki ağ
+geçitleri varsayılan kuruluma aittir.
 
 ```mermaid
 flowchart LR
@@ -108,19 +108,37 @@ erişirken istemcilerden TCP 8080'e yapılan dört bağlantı denemesi zaman aş
 Docker'ın yerleşik DNS hizmeti aynı ağdaki takma adları çözer. Bu işlem
 sırasında DHCP ile IP adresi dağıtılmaz. Ayrı bir yetkili DNS sunucusu kurulmadı.
 
-## Görev 5 (Aşama 2) doğrulama durumu
+## Görev 5 (Aşama 2) için kanıtlar
 
-Aşama 2 geliştirme ortamında (Windows + WSL2 Ubuntu 22.04) Docker Engine
-kurulu olmadığı için canlı konteyner testleri (`./scripts/up.sh`,
-`./scripts/check.sh`, `./scripts/check-mqtt.sh`) bu ortamda çalıştırılamadı.
-Yerel olarak doğrulananlar: tüm Bash betiklerinin sözdizimi (`bash -n`),
-OpenSSL ile CA ve `SAN=DNS:broker` sunucu sertifikası üretimi/doğrulaması,
-`acl.template` işlenmesi, `compose.yaml` YAML doğrulaması ve `sensor.py` ile
-`collector.py` için Python 3.13 + `paho-mqtt 2.1.0` birim testleri.
+WSL2 Ubuntu 22.04.5 LTS üzerinde Docker Engine 29.10.2 ve Docker Compose
+v5.8.1 ile tüm 9 servis ayaktayken hem Aşama 1 regresyon testi
+([check.log](evidence/20261230T162713Z-rGYOhQ/check.log)) hem Aşama 2
+MQTT/yalıtım/veri toplama testi
+([check-mqtt.log](evidence/20261230T162841Z-WqWlvj/check-mqtt.log))
+başarıyla geçti. Ayrıca `./scripts/down.sh --clean` ve `./scripts/up.sh` ile
+temiz kurulum döngüsü doğrulandı.
 
-Docker kurulu bir Linux makinesinde `./scripts/up.sh`, `./scripts/check.sh` ve
-`./scripts/check-mqtt.sh` çalıştırılarak `evidence/` ve `results/raw/` altına
-gerçek test kanıtları ve 60 saniyelik CSV çıktısı eklenmelidir.
+- **TLS ve sunucu adı doğrulaması:** `sensor1` ve `collector`, `broker:8883`
+  üzerinde `TLSv1.3` (`TLS_AES_256_GCM_SHA384`) ile `SAN=DNS:broker`
+  sertifikasını doğruladı; IP adresiyle bağlantı `IP address mismatch`,
+  yerel CA olmadan bağlantı ise `self-signed certificate in certificate chain`
+  hatasıyla reddedildi. Şifresiz TCP 1883 kapalı (`Connection refused`).
+- **Kimlik doğrulama ve ACL ([broker-acl.log](evidence/20261230T162841Z-WqWlvj/broker-acl.log)):**
+  Anonim erişim ve yanlış parola `CONNACK (0, 135)` (`Not authorized`) ile
+  reddedildi. `sensor1 -> sensor2` konusu, `sensor2 -> sensor1` konusu ve
+  `collector -> sensor1` konusu yetkisiz yayınları MQTT 5.0 `PUBACK Not authorized`
+  ile reddedildi; alıcıya `0` yetkisiz mesaj ulaştı ve broker günlüğünde 3
+  adet `Denied PUBLISH` kaydı doğrulandı.
+- **Ağ yalıtımı (ACL'den ayrı):** `app1` ve `app2` ayaktayken `sensor1` ve
+  `sensor2`'den arka uç IP:8080 adreslerine yapılan 4 bağlantı denemesi ve
+  `client1`'den `broker` IP:8883 adreslerine yapılan 2 bağlantı denemesi
+  zaman aşımına uğradı.
+- **60 saniyelik veri toplama ([stage2_baseline_20261230T163008Z.csv](results/raw/stage2_baseline_20261230T163008Z.csv)):**
+  `60,04` saniyede toplam `122` benzersiz mesaj (`61` `sensor1`, `61` `sensor2`,
+  `0` yinelenen) kaydedildi (`sensor1` ortalama `24,52 °C`, `sensor2` ortalama
+  `15,89 °C`, medyan gecikme `~2,7 ms`). İlgili broker kayıtları
+  [broker-collection.log](evidence/20261230T162841Z-WqWlvj/broker-collection.log)
+  dosyasındadır.
 
 ## Sonraki aşamalar
 
