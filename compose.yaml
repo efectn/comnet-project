@@ -73,6 +73,122 @@ services:
     environment:
       APP_ID: app2
 
+  broker:
+    init: true
+    image: eclipse-mosquitto:2.0.22-openssl
+    environment:
+      GROUP_ID: ${GROUP_ID:-g10}
+    sysctls:
+      net.ipv4.ip_forward: "0"
+    volumes:
+      - ./config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./config/mosquitto/acl.template:/mosquitto/config/acl.template:ro
+      - ./config/mosquitto/generated/passwd:/run/mosquitto/passwd:ro
+      - ./config/mosquitto/generated/ca.crt:/run/mosquitto/ca.crt:ro
+      - ./config/mosquitto/generated/server.crt:/run/mosquitto/server.crt:ro
+      - ./config/mosquitto/generated/server.key:/run/mosquitto/server.key:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        mkdir -p /tmp/mosquitto
+        cp /run/mosquitto/passwd /tmp/mosquitto/passwd
+        cp /run/mosquitto/ca.crt /tmp/mosquitto/ca.crt
+        cp /run/mosquitto/server.crt /tmp/mosquitto/server.crt
+        cp /run/mosquitto/server.key /tmp/mosquitto/server.key
+        sed "s/@GROUP_ID@/$${GROUP_ID}/g" /mosquitto/config/acl.template > /tmp/mosquitto/acl
+        chown -R mosquitto:mosquitto /tmp/mosquitto
+        chmod 700 /tmp/mosquitto
+        chmod 600 /tmp/mosquitto/passwd /tmp/mosquitto/server.key /tmp/mosquitto/acl
+        chmod 644 /tmp/mosquitto/ca.crt /tmp/mosquitto/server.crt
+        exec /usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf
+    networks:
+      devices: {}
+      backend: {}
+    healthcheck:
+      test: ["CMD-SHELL", "pidof mosquitto >/dev/null && grep -q ':22B3 .* 0A ' /proc/net/tcp /proc/net/tcp6 2>/dev/null"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  collector:
+    init: true
+    image: ${COMPOSE_PROJECT_NAME}-collector:1.0.0
+    build: ./src/collector
+    pull_policy: build
+    volumes:
+      - ./src/collector:/app:ro
+      - ./config/mosquitto/generated/ca.crt:/run/mqtt/ca.crt:ro
+      - ./config/mosquitto/generated/collector.password:/run/mqtt/password:ro
+      - ./results/raw:/data/raw
+    environment:
+      GROUP_ID: ${GROUP_ID:-g10}
+      MQTT_HOST: broker
+      MQTT_PORT: 8883
+      MQTT_USERNAME: collector
+      MQTT_QOS: 1
+      EXPERIMENT_ID: live
+      FILTER_EXPERIMENT: "true"
+      NETWORK_PROFILE: P0
+      REPEAT_NUM: 1
+      OUTPUT_DIR: /data/raw
+      READY_FILE: /tmp/collector.ready
+    networks: [backend]
+    depends_on:
+      broker:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "test", "-s", "/tmp/collector.ready"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  sensor1:
+    init: true
+    image: ${COMPOSE_PROJECT_NAME}-sensor:1.0.0
+    build: ./src/sensor
+    pull_policy: build
+    volumes:
+      - ./src/sensor:/app:ro
+      - ./config/mosquitto/generated/ca.crt:/run/mqtt/ca.crt:ro
+      - ./config/mosquitto/generated/sensor1.password:/run/mqtt/password:ro
+    environment:
+      GROUP_ID: ${GROUP_ID:-g10}
+      SENSOR_ID: sensor1
+      MQTT_HOST: broker
+      MQTT_PORT: 8883
+      MQTT_QOS: ${MQTT_QOS:-0}
+      PUBLISH_INTERVAL: ${SENSOR_PUBLISH_INTERVAL:-1.0}
+      EXPERIMENT_ID: live
+      TEMP_MEAN: ${SENSOR1_TEMP_MEAN:-24.0}
+      TEMP_STD: ${SENSOR1_TEMP_STD:-0.6}
+    networks: [devices]
+    depends_on:
+      broker:
+        condition: service_healthy
+
+  sensor2:
+    init: true
+    image: ${COMPOSE_PROJECT_NAME}-sensor:1.0.0
+    pull_policy: never
+    volumes:
+      - ./src/sensor:/app:ro
+      - ./config/mosquitto/generated/ca.crt:/run/mqtt/ca.crt:ro
+      - ./config/mosquitto/generated/sensor2.password:/run/mqtt/password:ro
+    environment:
+      GROUP_ID: ${GROUP_ID:-g10}
+      SENSOR_ID: sensor2
+      MQTT_HOST: broker
+      MQTT_PORT: 8883
+      MQTT_QOS: ${MQTT_QOS:-0}
+      PUBLISH_INTERVAL: ${SENSOR_PUBLISH_INTERVAL:-1.0}
+      EXPERIMENT_ID: live
+      TEMP_MEAN: ${SENSOR2_TEMP_MEAN:-14.5}
+      TEMP_STD: ${SENSOR2_TEMP_STD:-2.2}
+    networks: [devices]
+    depends_on:
+      broker:
+        condition: service_healthy
+
 networks:
   users:
     ipam:
