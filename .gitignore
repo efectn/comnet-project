@@ -3,3 +3,4 @@
 *.pem
 *.p12
 __pycache__/
+config/mosquitto/generated/

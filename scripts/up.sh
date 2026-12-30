@@ -2,6 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+./scripts/mqtt-setup.sh
+mkdir -p results/raw
 docker compose config --quiet
 docker compose --all-resources up -d --build --wait --wait-timeout 90
 for client in client1 client2; do

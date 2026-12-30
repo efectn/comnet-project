@@ -1,0 +1,11 @@
+# Mosquitto acl_file rules. @GROUP_ID@ is replaced when the broker starts.
+# Anything that is not granted here is denied.
+user sensor1
+topic write campus/@GROUP_ID@/sensor1/temperature
+
+user sensor2
+topic write campus/@GROUP_ID@/sensor2/temperature
+
+user collector
+topic read campus/@GROUP_ID@/sensor1/temperature
+topic read campus/@GROUP_ID@/sensor2/temperature
