@@ -2,27 +2,34 @@
 
 Kampüs portalına iki istemciden de `https://portal.g10.test` adresiyle
 erişilir. Caddy, gelen istekleri iki web sunucusuna sırayla iletir.
-İstemciler bu sunuculara doğrudan bağlanamaz.
+Sera sıcaklık sensörleri (`sensor1` iç ortam, `sensor2` dış ortam) ölçümleri
+MQTT 5.0 ve TLS üzerinden Eclipse Mosquitto broker'a gönderir; `collector`
+mesajları `results/raw/` altında CSV olarak kaydeder. İstemciler ve sensörler
+arka uç web sunucularına doğrudan bağlanamaz.
 
 ## Ağ düzeni
 
 | Ağ | Alt ağ | Ağ geçidi | Bağlı servisler |
 |---|---|---|---|
 | users | 10.77.10.0/24 | 10.77.10.1 | client1, client2, proxy |
-| devices | 10.77.20.0/24 | 10.77.20.1 | Henüz kullanılmıyor |
-| backend | 10.77.30.0/24 | 10.77.30.1 | proxy, app1, app2 |
+| devices | 10.77.20.0/24 | 10.77.20.1 | sensor1, sensor2, broker |
+| backend | 10.77.30.0/24 | 10.77.30.1 | proxy, app1, app2, broker, collector |
 
 İstemciler Caddy'ye 443 numaralı porttan HTTPS ile bağlanır. Caddy, TLS
 bağlantısını sonlandırır ve istekleri 8080 numaralı porttan web sunucularına
-iletir. `backend` ağındaki bu HTTP trafiği şifrelenmez. Ana makinede
-herhangi bir port açılmaz.
+iletir. `backend` ağındaki bu HTTP trafiği şifrelenmez.
+
+Sensörler (`devices`) ve `collector` (`backend`) broker'a yalnızca TCP 8883
+üzerinden MQTT 5.0 ve TLS ile bağlanır; şifresiz 1883 portu kapalıdır.
+Hem `proxy` hem `broker` üzerinde IP yönlendirmesi (`net.ipv4.ip_forward=0`)
+kapalıdır. Ana makinede herhangi bir port açılmaz.
 
 ## Kurulum
 
-Linux üzerinde Bash, Docker Engine ve `--all-resources` seçeneğini destekleyen
-Docker Compose gerekir. Paket kayıtlarını incelemek için bilgisayarınıza
-TShark da kurun. İlk kurulumda Docker imajlarını ve gerekli paketleri
-indirmek için internet bağlantısı gerekir.
+Linux üzerinde Bash, OpenSSL, Docker Engine ve `--all-resources` seçeneğini
+destekleyen Docker Compose gerekir. Paket kayıtlarını incelemek için
+bilgisayarınıza TShark da kurun. İlk kurulumda Docker imajlarını ve gerekli
+paketleri indirmek için internet bağlantısı gerekir.
 
 Proje dizininde şu komutu çalıştırın.
 
@@ -30,10 +37,18 @@ Proje dizininde şu komutu çalıştırın.
 ./scripts/up.sh
 ```
 
+`./scripts/up.sh` önce `./scripts/mqtt-setup.sh` betiğini çalıştırarak yerel
+MQTT kök sertifikasını, broker sunucu sertifikasını (`SAN=DNS:broker`) ve
+`sensor1`, `sensor2`, `collector` test hesaplarını `config/mosquitto/generated/`
+altında oluşturur (bu dizin Git'e eklenmez). CA özel anahtarı (`ca.key`)
+hiçbir konteynere bağlanmaz; her servis yalnızca kendi parolasını ve CA
+sertifikasını görür.
+
 Varsayılan ayarlarla `.env` dosyası oluşturmanız gerekmez. Alt ağlardan biri
-mevcut ağlarınızla çakışıyorsa `.env.example` dosyasını `.env` adıyla
-kopyalayıp ilgili adres aralığını değiştirin. Sistem çalışıyorsa önce
-`./scripts/down.sh` ile durdurun, ardından yeniden başlatın.
+mevcut ağlarınızla çakışıyorsa veya grup/sensör parametrelerini değiştirmek
+istiyorsanız `.env.example` dosyasını `.env` adıyla kopyalayıp ilgili değerleri
+düzenleyin. Sistem çalışıyorsa önce `./scripts/down.sh` ile durdurun, ardından
+yeniden başlatın.
 
 ## Portalı deneme
 
@@ -50,25 +65,72 @@ iki istemciye de Caddy'nin yalnızca kök sertifikası yüklenir. Özel anahtar
 Caddy'de kalır. İstemci konteynerlerini yeniden oluşturduğunuzda sertifikayı
 yüklemek için `./scripts/up.sh` komutunu tekrar çalıştırın.
 
+## IoT sensörleri, MQTT güvenliği ve veri toplama
+
+### Broker ve ACL yöntemi
+
+Broker olarak `eclipse-mosquitto:2.0.22-openssl` imajı kullanılır. Anonim
+erişim kapalıdır (`allow_anonymous false`). Kimlik doğrulama `password_file`
+(PBKDF2-SHA512 karma biçiminde `mosquitto_passwd -U` ile üretilir), konu
+tabanlı yetkilendirme ise Mosquitto 2.0.22'nin yerleşik **`acl_file`** yöntemi
+ile yapılır. Başlangıçta `config/mosquitto/acl.template` şablonundaki
+`@GROUP_ID@` değeri `GROUP_ID` ortam değişkeniyle doldurulur. Açıkça izin
+verilmeyen tüm işlemler varsayılan olarak reddedilir:
+
+| Kullanıcı | İzinli konular | Yetki |
+|---|---|---|
+| `sensor1` | `campus/<GROUP_ID>/sensor1/temperature` | Yalnızca yazma (`write`) |
+| `sensor2` | `campus/<GROUP_ID>/sensor2/temperature` | Yalnızca yazma (`write`) |
+| `collector` | `campus/<GROUP_ID>/sensor1/temperature`, `campus/<GROUP_ID>/sensor2/temperature` | Yalnızca okuma (`read`) |
+
+Mosquitto reddedilen `PUBLISH` olaylarını yalnızca `debug` düzeyinde günlüğe
+yazdığı için yapılandırmada `log_type all` etkindir.
+
+### Sensörler ve veri toplayıcı
+
+`sensor1` ve `sensor2` aynı Python uygulamasını (`src/sensor/sensor.py`)
+çalıştırır. Varsayılan olarak saniyede bir JSON mesajı
+(`experiment_id`, `sensor_id`, `seq`, `sent_at`, `value`) gönderirler:
+
+- `sensor1` (sera iç ortamı): ortalama `24.0 °C`, standart sapma `0.6 °C`,
+  `0.8 °C` genlikli periyodik salınım (`[18.0, 32.0] °C` aralığında).
+- `sensor2` (sera dış ortamı): ortalama `14.5 °C`, standart sapma `2.2 °C`,
+  `1.5 °C` genlikli periyodik salınım (`[-5.0, 35.0] °C` aralığında).
+
+Sınırlı mesaj sayısıyla bir deney koşusu başlatmak için `--count`, `--qos`,
+`--interval` ve `--experiment-id` parametreleri kullanılabilir. Örneğin:
+
+```bash
+docker compose exec -T sensor1 python -u /app/sensor.py \
+    --experiment-id ornek_deney --qos 1 --count 10 --interval 1.0
+```
+
+`collector` (`src/collector/collector.py`) her iki konuya abone olur, mesajın
+alınma anını UTC olarak kaydeder ve `results/raw/` altında benzersiz adlı bir
+CSV dosyasına yazar (önceki dosyaların üzerine yazmaz). CSV kolonları
+`snake_case` biçimindedir:
+`experiment_id,profile,repeat,qos,topic,sensor_id,seq,value,sent_at,received_at,latency_ms,success`.
+`--filter-experiment` seçeneğiyle yalnızca belirli bir `experiment_id`
+değerine ait mesajlar kaydedilir; yinelenen mesajlar analiz öncesinde
+silinmez.
+
 ## Testler ve paket kayıtları
 
 ```bash
 ./scripts/check.sh
 ./scripts/capture.sh
+./scripts/check-mqtt.sh
 ```
 
-İlk betik ağ ayarlarını, ad çözümlemeyi, sertifikayı ve yük dağıtımını
-denetler. [Caddy kayıtlarından](evidence/20261226T231002Z-9SIwn7/proxy.log)
+İlk betik (`check.sh`) web katmanı ağ ayarlarını, ad çözümlemeyi, HTTPS
+sertifikasını, yük dağıtımını ve istemcilerden arka uç sunucularına doğrudan
+erişim yasağını denetler. [Caddy kayıtlarından](evidence/20261226T231002Z-9SIwn7/proxy.log)
 her iki istemcinin de HTTP 200 yanıtı aldığını doğrular. Yük dağıtımı
 testinde istek sırasını bozmamak için portala başka istek göndermeyin.
 
-Betik, her sunucunun çalıştığını doğruladıktan sonra iki istemciden de
-sunucuya doğrudan bağlanmayı dener. Ağ yalıtımı sayesinde dört bağlantı
-denemesinin de başarısız olması beklenir.
-
-İkinci betik `client1` üzerinden DNS, ARP, TCP ve TLS paketlerini kaydeder.
-Her çalıştırmada [evidence](evidence/) altında yeni bir dizin açılır.
-Aşağıdaki paket numaraları depodaki örnek kayıtlara aittir.
+İkinci betik (`capture.sh`) `client1` üzerinden DNS, ARP, TCP ve TLS
+paketlerini kaydeder. Her çalıştırmada [evidence](evidence/) altında yeni bir
+dizin açılır. Aşağıdaki paket numaraları depodaki örnek kayıtlara aittir.
 
 - [DNS kaydında](evidence/20261226T225958Z-UT2nwz/dns.pcap) 1. paket
   `portal.g10.test` sorgusunu, 2. paket ise `10.77.10.4` yanıtını içerir.
@@ -81,10 +143,31 @@ Aşağıdaki paket numaraları depodaki örnek kayıtlara aittir.
   TCP bağlantısı kurulur. 6. pakette istemci `ClientHello` ile sunucu adını
   iletir. 8. pakette sunucu `ServerHello` ile TLS 1.3'ü seçer.
 
+Üçüncü betik (`check-mqtt.sh`) MQTT güvenliği, ağ yalıtımı ve veri toplama
+testlerini ayrı bölümler halinde çalıştırır ve çıktıları `evidence/` altında
+saklar:
+
+- Broker, sensörler ve `collector` için ağ üyelikleri, `ip_forward=0`,
+  ana makineye port açılmaması ve TCP 1883'ün kapalı olması.
+- CA sertifika zinciri ve sunucu adı (`broker`) doğrulaması (IP adresi ve
+  güvenilmeyen CA ile negatif testler dahil).
+- Uygulama katmanı kimlik doğrulama ve ACL testleri: anonim erişim reddi,
+  yanlış parola reddi, `sensor1 -> sensor2` konusu, `sensor2 -> sensor1` konusu
+  ve `collector` üzerinden yetkisiz yayın denemeleri (alıcıya 0 mesaj ulaştığı
+  ve broker günlüğündeki `Denied PUBLISH` kayıtları doğrulanır).
+- Ağ yalıtımı testleri (ACL'den ayrı): `app1` ve `app2` ayaktayken `sensor1`
+  ve `sensor2`'den arka uç IP:8080 adreslerine, ayrıca `client1`'den broker
+  IP:8883 adreslerine doğrudan bağlantının engellenmesi.
+- En az 60 saniyelik uçtan uca veri toplama koşusu (`results/raw/` altında
+  CSV oluşturur ve her iki sensörün tüm mesajlarını doğrular).
+
 ## Durdurma ve temizleme
 
-`./scripts/down.sh` konteynerleri ve ağları kaldırır. Sertifikalar saklanır.
+`./scripts/down.sh` konteynerleri ve ağları kaldırır. Sertifikalar ve yerel
+MQTT kimlik bilgileri saklanır.
 
-`./scripts/down.sh --clean` proje verilerini de siler. Bir sonraki kurulumda
-Caddy yeni bir kök sertifikası oluşturur. Her iki işlemden sonra da imajlar
-ve test kayıtları bilgisayarınızda kalır.
+`./scripts/down.sh --clean` proje verilerini ve `config/mosquitto/generated/`
+dizinini de siler. Bir sonraki kurulumda Caddy yeni bir kök sertifikası,
+`./scripts/mqtt-setup.sh` ise yeni MQTT sertifikaları ve test parolaları
+oluşturur. Her iki işlemden sonra da imajlar ve test kayıtları bilgisayarınızda
+kalır.

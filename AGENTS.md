@@ -6,8 +6,9 @@ kanıt bağlantılarını güncelleyin. Sonraki aşamaları etkileyen sorunları
 
 ## Mevcut durum
 
-Görev 1–4 tamamlandı. Beş servis çalışıyor. Kesikli çizgiler ikinci aşamada
-eklenecek bağlantıları gösteriyor. Şemadaki ağ geçitleri varsayılan kuruluma ait.
+Görev 1–4 tamamlandı; Görev 5 ve Görev 6'nın MQTT veri toplama bölümü (Aşama 2)
+kodlandı. Dokuz servis tanımlı ve tüm üç ağ kullanımda. Şemadaki ağ geçitleri
+varsayılan kuruluma aittir.
 
 ```mermaid
 flowchart LR
@@ -17,11 +18,11 @@ flowchart LR
     proxy --- b["backend · 10.77.30.0/24 · Ağ geçidi 10.77.30.1"]
     b --- app1
     b --- app2
-    b -.- collector
-    b -.- broker
-    broker -.- d["devices · 10.77.20.0/24 · Ağ geçidi 10.77.20.1"]
-    d -.- sensor1
-    d -.- sensor2
+    b --- collector
+    b --- broker
+    broker --- d["devices · 10.77.20.0/24 · Ağ geçidi 10.77.20.1"]
+    d --- sensor1
+    d --- sensor2
 ```
 
 - `client1` ve `client2`, `portal.g10.test` üzerinden Caddy'ye TCP 443 ile
@@ -30,24 +31,58 @@ flowchart LR
 - `app1` ve `app2` aynı Python kodunu çalıştırır. Ana sayfa `APP_ID` değerini
   döndürür. Caddy iki saniyede bir `/health` yolunu sorgular ve bir saniye
   içinde HTTP 200 bekler. İstekleri sağlıklı sunuculara sırayla dağıtır.
-- `backend` dış erişime kapalıdır. Proxy IP paketlerini yönlendirmez.
+- `broker` (`eclipse-mosquitto:2.0.22-openssl`) `devices` ve `backend` ağlarına
+  bağlıdır; `net.ipv4.ip_forward=0` ayarlıdır ve yalnızca TCP 8883 üzerinde
+  MQTT 5.0 + TLS dinler. Anonim erişim kapalıdır; kimlik doğrulama
+  `password_file`, yetkilendirme `acl_file` (`config/mosquitto/acl.template`)
+  ile yapılır.
+- `sensor1` (sera iç ortamı: `24.0 °C`, `σ=0.6`) ve `sensor2` (dış ortam:
+  `14.5 °C`, `σ=2.2`) ortak `src/sensor/sensor.py` kodunu çalıştırır. Her
+  sensör yalnızca kendi `campus/<GROUP_ID>/<sensor_id>/temperature` konusuna
+  yazabilir.
+- `collector` (`src/collector/collector.py`) yalnızca `backend` ağındadır,
+  iki sensör konusunu okuyabilir, hiçbir konuya yazamaz ve mesajları
+  `results/raw/` altında `snake_case` kolonlu CSV dosyalarına kaydeder.
+- `backend` dış erişime kapalıdır. Proxy ve broker IP paketlerini yönlendirmez.
   Servisler birbirini Docker DNS üzerinden bulur. IP adresleri değişebilir.
 - İlk kurulumda Compose, henüz üyesi bulunmayan `devices` ağını atladı.
   Başlatma ve durdurma betiklerinde `--all-resources` seçeneği bu yüzden var.
 
 ## Geliştirme notları
 
-- **Kesinti deneyi öncesinde** uygulama ve istemci servislerinde `init: true`
-  ayarını koruyun. İlk denemede `docker compose stop app1 client1` 10,255 saniye
-  sürdü ve iki süreç de zorla sonlandırıldı (çıkış kodu 137). `init: true`
-  ile aynı komut 0,166 saniye sürdü (çıkış kodu 143). Bu süreler tek bir
-  yerel ölçüme ait. Deneyde durdurma komutunun verildiği ve servisin
+- **Kesinti deneyi öncesinde** uygulama, istemci, broker, sensör ve collector
+  servislerinde `init: true` ayarını koruyun. İlk denemede `docker compose stop app1 client1`
+  10,255 saniye sürdü ve iki süreç de zorla sonlandırıldı (çıkış kodu 137).
+  `init: true` ile aynı komut 0,166 saniye sürdü (çıkış kodu 143). Bu süreler
+  tek bir yerel ölçüme ait. Deneyde durdurma komutunun verildiği ve servisin
   durduğu anları ayrı kaydedin.
-- **İstemci imajını** `client1` derler. `client2` aynı yerel imajı kullanır.
-  Temiz kurulumda doğrudan `client2` başlatılırsa imaj bulunamayabilir.
+- **İstemci ve sensör imajları:** İstemci imajını `client1` derler, `client2`
+  aynı yerel imajı kullanır. Benzer şekilde sensör imajını `sensor1` derler,
+  `sensor2` `pull_policy: never` ile aynı yerel imajı paylaşır. Temiz kurulumda
+  `./scripts/up.sh` kullanın.
 - **İstemcileri yeniden oluşturduğunuzda** (örneğin `NET_ADMIN` ekledikten
   sonra) `./scripts/up.sh` çalıştırın. Betik Caddy'nin kök sertifikasını
   iki istemcinin de güven deposuna yükler. Özel anahtar proxy'de kalır.
+- **Sensör imajında `iproute2` ve `iputils`** önceden kuruludur; Aşama 3'te
+  `tc netem` ve `ping` için ek paket gerekmez, yalnızca ilgili servislere
+  `NET_ADMIN` yetkisi eklemek yeterlidir.
+- **Mosquitto dosya izinleri:** `./scripts/mqtt-setup.sh` yerel sertifikaları
+  ve parolaları `umask 077` ile `config/mosquitto/generated/` altında üretir.
+  Ana makinede `sudo chown 1883:1883` gerekmemesi için `broker` başlangıç
+  komutu bu salt okunur bağlanan dosyaları `/tmp/mosquitto/` içine kopyalayıp
+  `mosquitto:mosquitto` (`1883:1883`) sahipliği ve `0600`/`0644` izinleriyle
+  hazırlar. `acl.template` içindeki `@GROUP_ID@` de bu aşamada işlenir.
+- **Mosquitto ACL günlükleri:** Mosquitto 2.0.22 reddedilen `PUBLISH`
+  mesajlarını yalnızca `debug` düzeyinde yazar; bu yüzden `mosquitto.conf`
+  içinde `log_type all` etkindir.
+- **Aşama 4 deney uyumluluğu:** `sensor.py` her çalıştırmada benzersiz
+  `client_id` üretir ve `--experiment-id`, `--qos`, `--count`, `--interval`
+  parametrelerini destekler (çıkış kodları: `0` başarılı, `1` ağ/TLS/zaman
+  aşımı, `2` `CONNACK` reddi, `3` `PUBACK` reddi). `collector.py` ise
+  `--experiment-id`, `--filter-experiment`, `--profile`, `--repeat`, `--qos`,
+  `--duration`, `--output` ve `--ready-file` seçeneklerini destekler;
+  varsayılan arka plan servisi `EXPERIMENT_ID=live` ile çalıştığından
+  deney koşularının verileriyle karışmaz.
 - **Yük dağıtımını sınarken** `./scripts/check.sh` ile aynı anda portala başka
   istek göndermeyin. Ek istekler beklenen sırayı değiştirir. Betik ayrıca
   [Caddy erişim kayıtlarında](evidence/20261226T231002Z-9SIwn7/proxy.log)
@@ -73,28 +108,23 @@ erişirken istemcilerden TCP 8080'e yapılan dört bağlantı denemesi zaman aş
 Docker'ın yerleşik DNS hizmeti aynı ağdaki takma adları çözer. Bu işlem
 sırasında DHCP ile IP adresi dağıtılmaz. Ayrı bir yetkili DNS sunucusu kurulmadı.
 
+## Görev 5 (Aşama 2) doğrulama durumu
+
+Aşama 2 geliştirme ortamında (Windows + WSL2 Ubuntu 22.04) Docker Engine
+kurulu olmadığı için canlı konteyner testleri (`./scripts/up.sh`,
+`./scripts/check.sh`, `./scripts/check-mqtt.sh`) bu ortamda çalıştırılamadı.
+Yerel olarak doğrulananlar: tüm Bash betiklerinin sözdizimi (`bash -n`),
+OpenSSL ile CA ve `SAN=DNS:broker` sunucu sertifikası üretimi/doğrulaması,
+`acl.template` işlenmesi, `compose.yaml` YAML doğrulaması ve `sensor.py` ile
+`collector.py` için Python 3.13 + `paho-mqtt 2.1.0` birim testleri.
+
+Docker kurulu bir Linux makinesinde `./scripts/up.sh`, `./scripts/check.sh` ve
+`./scripts/check-mqtt.sh` çalıştırılarak `evidence/` ve `results/raw/` altına
+gerçek test kanıtları ve 60 saniyelik CSV çıktısı eklenmelidir.
+
 ## Sonraki aşamalar
 
 Aşağıdaki sayılar deney planına aittir. Henüz ölçüm yapılmadı.
-
-### Aşama 2 — MQTT ve veri toplama (Görev 5–6)
-
-- Mosquitto'yu `devices` ve `backend` ağlarına bağlayın. IP yönlendirmesini
-  ve anonim erişimi kapatın. MQTT 5.0 için TLS ve TCP 8883 kullanın.
-  Test hesaplarını ve sertifikaları yerel olarak oluşturun.
-- `sensor1` sera içini, `sensor2` dış ortamı temsil eder. İki farklı sıcaklık
-  dağılımı tanımlayın. Ortak Python kodu hem sürekli yayını hem de belirli
-  sayıda mesaj göndermeyi desteklesin. Varsayılan aralık bir saniyedir.
-- Her sensör yalnızca kendi `campus/g10/<sensor_id>/temperature` konusuna
-  yazabilsin. Grup adını `GROUP_ID` değerinden alın. `collector` iki konuyu
-  da okuyabilsin, hiçbirine yazamasın. Her servis için ayrı hesap kullanın.
-- JSON mesajında `experiment_id`, `sensor_id`, `seq`, `sent_at` ve `value`
-  alanlarını taşıyın. Alıcı, mesajı aldığı anda `received_at` değerini ekleyip
-  CSV'ye kaydetsin. Yinelenen mesajları analiz öncesinde silmeyin.
-- En az 60 saniye veri toplayın. Sertifika zincirini ve sunucu adını doğrulayın.
-  Yanlış parolayı, diğer sensörün konusuna yazmayı ve alıcının yayın yapmasını
-  ayrı ayrı sınayın. Yetkisiz mesajın ulaşmadığını ve broker kaydını gösterin.
-  Ağ yalıtımını ayrıca çalışan web sunucularının IP ve portlarına bağlanarak sınayın.
 
 ### Aşama 3 — Ağ profilleri ve HTTP (Görev 6–7)
 
@@ -182,7 +212,9 @@ olacağı yönünde. Sonuçlar beklentiyi karşılamazsa nedenlerini tartışın
   kullanırken paket numaralarını yeniden kontrol edin.
 - Raporun 10. bölümünde yapay zekâ desteğini açıklayın. İlk aşamada
   yapılandırma, Python uygulaması, betikler, testler ve belgeler için
-  yapay zekâdan yararlanıldı.
+  yapay zekâdan yararlanıldı. İkinci aşamada da Mosquitto yapılandırması,
+  sensör/collector uygulamaları, güvenlik/veri toplama test betiği ve
+  belgeler için yapay zekâdan yararlanıldı.
 
 ## Commit düzeni
 
