@@ -1,0 +1,4 @@
+profile,repeats,success_rate_mean,success_rate_min,success_rate_max,failed_count_mean,failed_count_min,failed_count_max,timeout_count_mean,timeout_count_min,timeout_count_max,median_ms_mean,median_ms_min,median_ms_max,p95_ms_mean,p95_ms_min,p95_ms_max,average_ms_mean,average_ms_min,average_ms_max,min_ms_mean,min_ms_min,min_ms_max,max_ms_mean,max_ms_min,max_ms_max
+P0,3,100.0,100.0,100.0,0.0,0,0,0.0,0,0,4.564,4.387,4.745,20.501,7.945,43.914,6.36,5.088,7.955,1.16,0.974,1.316,49.807,46.168,56.558
+P1,3,99.667,99.0,100.0,0.333,0,1,0.333,0,1,55.324,55.215,55.453,62.093,60.775,63.311,57.207,56.805,57.449,51.588,51.311,52.011,126.283,100.451,154.795
+P2,3,100.0,100.0,100.0,0.0,0,0,0.0,0,0,55.151,54.593,55.948,66.947,62.922,74.832,60.681,59.507,61.975,51.656,51.464,51.988,316.741,315.936,317.812
