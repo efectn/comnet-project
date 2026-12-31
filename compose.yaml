@@ -1,6 +1,7 @@
 services:
   client1:
     init: true
+    cap_add: [NET_ADMIN]
     image: ${COMPOSE_PROJECT_NAME}-client:1.0.0
     build: ./src/client
     pull_policy: build
@@ -144,6 +145,7 @@ services:
 
   sensor1:
     init: true
+    cap_add: [NET_ADMIN]
     image: ${COMPOSE_PROJECT_NAME}-sensor:1.0.0
     build: ./src/sensor
     pull_policy: build
@@ -168,6 +170,7 @@ services:
 
   sensor2:
     init: true
+    cap_add: [NET_ADMIN]
     image: ${COMPOSE_PROJECT_NAME}-sensor:1.0.0
     pull_policy: never
     volumes:
