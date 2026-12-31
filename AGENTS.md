@@ -6,8 +6,8 @@ kanıt bağlantılarını güncelleyin. Sonraki aşamaları etkileyen sorunları
 
 ## Mevcut durum
 
-Görev 1–5 ve Görev 6'nın MQTT veri toplama bölümü (Aşama 2) tamamlandı ve
-doğrulandı. Dokuz servis tanımlı ve tüm üç ağ kullanımda. Şemadaki ağ
+Görev 1–5, Görev 6'nın MQTT veri toplama (Aşama 2) ve HTTP ölçüm bölümleri ile
+Görev 7 (Aşama 3) tamamlandı. Dokuz servis tanımlı ve tüm üç ağ kullanımda. Şemadaki ağ
 geçitleri varsayılan kuruluma aittir.
 
 ```mermaid
@@ -140,9 +140,33 @@ temiz kurulum döngüsü doğrulandı.
   [broker-collection.log](evidence/20261230T162841Z-WqWlvj/broker-collection.log)
   dosyasındadır.
 
+## Aşama 3 (Görev 6 HTTP ve Görev 7) için kanıtlar
+
+VirtualBox üzerinde Ubuntu 26.04.1 LTS ve Docker Engine 29.1.3 ile yapıldı.
+Değişikliklerden sonra `check.sh` ve `check-mqtt.sh` testleri geçti. Profil
+betiği `scripts/netem.sh`, deney `scripts/run-http.sh`, analiz
+`scripts/analyze_http.py` ile çalışır. Bağlantı her tekrarda yeniden
+kullanıldı; yalnızca hata veya kapanma sonrasında yenilendi.
+
+- Ham veri (3 profil × 3 tekrar × 100 ölçüm): [results/raw/http_20261231T105054Z](results/raw/http_20261231T105054Z/)
+- Özet tablolar ve grafikler: [results/figures/http_20261231T105054Z](results/figures/http_20261231T105054Z/)
+- Ping ve `tc qdisc` kayıtları: [evidence/http_20261231T105054Z](evidence/http_20261231T105054Z/)
+
+| Profil | p95 ortalaması (ms) | p95 en küçük–en büyük (ms) | Başarılı istek |
+|---|---|---|---|
+| P0 | 20,50 | 7,95–43,91 | 300/300 |
+| P1 | 62,09 | 60,77–63,31 | 299/300 |
+| P2 | 66,95 | 62,92–74,83 | 300/300 |
+
+P1'de p95'in P0'a göre artacağı hipotezi desteklendi. P1'in ikinci tekrarında
+bir istek zaman aşımına uğradı. Proxy kayıtlarında karşılık gelen yavaş veya
+hatalı istek görülmedi; neden belirlenemedi ve ölçüm veride tutuldu. P0'ın
+üçüncü tekrarındaki yüksek p95 değerinin nedeni de belirlenmedi.
+
 ## Sonraki aşamalar
 
-Aşağıdaki sayılar deney planına aittir. Henüz ölçüm yapılmadı.
+Aşağıdaki sayılar deney planına aittir. Aşama 3 ölçümleri yukarıdadır; Aşama 4
+ölçümleri henüz yapılmadı.
 
 ### Aşama 3 — Ağ profilleri ve HTTP (Görev 6–7)
 
@@ -232,7 +256,8 @@ olacağı yönünde. Sonuçlar beklentiyi karşılamazsa nedenlerini tartışın
   yapılandırma, Python uygulaması, betikler, testler ve belgeler için
   yapay zekâdan yararlanıldı. İkinci aşamada da Mosquitto yapılandırması,
   sensör/collector uygulamaları, güvenlik/veri toplama test betiği ve
-  belgeler için yapay zekâdan yararlanıldı.
+  belgeler için yapay zekâdan yararlanıldı. Üçüncü aşamada `netem` ve HTTP
+  deney betikleri, analiz betiği ve belgeler için yapay zekâdan yararlanıldı.
 
 ## Commit düzeni
 
