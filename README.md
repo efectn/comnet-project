@@ -161,6 +161,43 @@ saklar:
 - En az 60 saniyelik uçtan uca veri toplama koşusu (`results/raw/` altında
   CSV oluşturur ve her iki sensörün tüm mesajlarını doğrular).
 
+## Ağ profilleri ve HTTP deneyi
+
+| Profil | `client1` çıkış arayüzüne eklenen kural |
+|---|---|
+| P0 | Kural yok |
+| P1 | 50 ms gecikme |
+| P2 | 50 ms gecikme, %1 paket kaybı |
+
+`client1`, `sensor1` ve `sensor2` servislerine `NET_ADMIN` yetkisi verilmiştir.
+Arayüz, hedefe (portal veya broker) giden rotadan bulunur.
+
+```bash
+./scripts/netem.sh apply sensor1 P2
+./scripts/netem.sh show sensor1
+./scripts/netem.sh clear sensor1
+```
+
+HTTP deneyi, sistem çalışırken aşağıdaki komutlarla yapılır (grafikler için
+`sudo apt install python3-matplotlib`):
+
+```bash
+./scripts/run-http.sh
+python3 scripts/analyze_http.py results/raw/http_<zaman>
+```
+
+Her profilde 3 tekrar, her tekrarda 10 ısınma ve 100 ölçüm isteği gönderilir
+(toplam 900 ölçüm). İstekler arasında 200 ms beklenir, zaman aşımı 5 saniyedir
+ve HTTP/1.1 kullanılır. Her tekrar tek bir keep-alive bağlantısı kullanır;
+bağlantı yalnızca hata veya sunucunun kapatması sonrasında yeniden açılır ve
+bu durum `new_connection` kolonuna yazılır. Gecikme metrikleri başarılı
+isteklerden, başarı oranı tüm denemelerden hesaplanır. p95 için sıralı
+ölçümlerde `ceil(0,95 × n)` sırasındaki değer alınır.
+
+Ham veriler `results/raw/http_<zaman>/`, özet tablolar ve grafikler
+`results/figures/http_<zaman>/`, qdisc ve ping çıktıları
+`evidence/http_<zaman>/` altında saklanır.
+
 ## Durdurma ve temizleme
 
 `./scripts/down.sh` konteynerleri ve ağları kaldırır. Sertifikalar ve yerel
