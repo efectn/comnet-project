@@ -53,6 +53,9 @@ def main():
     parser.add_argument("--warmup", type=int, default=10)
     parser.add_argument("--count", type=int, default=100)
     parser.add_argument("--interval", type=float, default=0.2)
+    parser.add_argument("--fixed-rate", action="store_true",
+                        help="start requests every --interval seconds instead of "
+                             "waiting --interval after each response")
     parser.add_argument("--timeout", type=float, default=5.0)
     parser.add_argument("--cafile", help="CA certificate; system store by default")
     args = parser.parse_args()
@@ -65,6 +68,7 @@ def main():
     writer = csv.DictWriter(sys.stdout, FIELDS, lineterminator="\n")
     writer.writeheader()
     failed = 0
+    next_start = time.monotonic()
     for number in range(1 - args.warmup, args.count + 1):
         row = request(connection, url.path or "/")
         if number > 0:  # Warm-up requests are not recorded.
@@ -74,7 +78,11 @@ def main():
                 repeat=args.repeat, request_no=number,
             ))
             sys.stdout.flush()
-        time.sleep(args.interval)
+        if args.fixed_rate:
+            next_start += args.interval
+            time.sleep(max(0, next_start - time.monotonic()))
+        else:
+            time.sleep(args.interval)
     connection.close()
     print(f"{args.experiment_id}: {args.count} requests, {failed} failed", file=sys.stderr)
 
