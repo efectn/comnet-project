@@ -4,3 +4,6 @@
 *.p12
 __pycache__/
 config/mosquitto/generated/
+# Continuous output of the background collector, not an experiment.
+results/raw/mqtt_live_*.csv
+BA_*.zip
