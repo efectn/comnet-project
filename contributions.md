@@ -20,3 +20,11 @@
 - Üç profil ve üçer tekrarla 900 ölçümlük HTTP deneyini yürüttü, p95 ve başarı oranı grafiklerini ham veriden üretti.
 - Zaman aşımına uğrayan isteği ham veri ve proxy kayıtlarında inceledi.
 - Kurulum ve kullanım belgelerini güncelledi.
+
+## Harun Dönder — Görev 6 (MQTT deneyleri), Görev 8 ve son testler
+
+- Üç profil, iki QoS düzeyi ve üç tekrarla 18 MQTT deneyini otomatikleştiren `scripts/run-mqtt.sh` betiğini ve teslim oranı, yinelenme ve gecikme analizini (`scripts/analyze_mqtt.py`) ekledi.
+- `app1` kesintisini üç kez yineleyen `scripts/run-failover.sh` betiğini ve toparlanma süresi analizini (`scripts/analyze_failover.py`) ekledi; HTTP ölçüm aracına sabit hızlı istek seçeneği kazandırdı.
+- 4320 mesajlık MQTT deneyini ve üç kesinti tekrarını yürüttü; grafikleri ham veriden üretti.
+- Kaybolan Docker olayları sorununu bulup düzeltti; temiz kurulumu ve önceki aşamaların testlerini yeniden çalıştırdı.
+- Kurulum ve kullanım belgelerini güncelledi, Aşama 4 rapor bölümünü hazırladı.
