@@ -1,0 +1,4 @@
+repeat,attempts,success_rate,failed_count,timeout_count,stop_signal_s,stopped_s,started_s,recovery_ms,app1_replies_while_stopped,app2_replies_while_stopped,app1_return_ms
+1,90,98.889,1,0,30.318,30.487,60.58,1517.107,0,29,2424.886
+2,90,100.0,0,0,30.259,30.383,60.377,no outage observed at the measurement resolution,0,30,623.111
+3,90,98.889,1,0,30.181,30.291,60.78,1711.954,0,29,2221.001
