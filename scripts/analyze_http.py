@@ -15,31 +15,36 @@ LATENCY = ["median_ms", "p95_ms", "average_ms", "min_ms", "max_ms"]
 METRICS = ["success_rate", "failed_count", "timeout_count", *LATENCY]
 
 
+def latency_stats(times):
+    """Return the latency metrics of a list of milliseconds, NaN when it is empty."""
+    if not times:
+        return dict.fromkeys(LATENCY, math.nan)
+    times = sorted(times)
+    return {
+        "median_ms": statistics.median(times),
+        "p95_ms": times[math.ceil(0.95 * len(times)) - 1],
+        "average_ms": statistics.fmean(times),
+        "min_ms": times[0],
+        "max_ms": times[-1],
+    }
+
+
 def summarize(path):
     with path.open(newline="") as file:
         rows = list(csv.DictReader(file))
     if not rows:
         raise SystemExit(f"{path} has no measurements")
     # Latency uses successful requests only; every attempt counts for success rate.
-    times = sorted(float(r["response_time_ms"]) for r in rows if r["success"] == "1")
-    summary = {
+    times = [float(r["response_time_ms"]) for r in rows if r["success"] == "1"]
+    return {
         "profile": rows[0]["profile"],
         "repeat": rows[0]["repeat"],
         "attempts": len(rows),
         "success_rate": 100 * len(times) / len(rows),
         "failed_count": len(rows) - len(times),
         "timeout_count": sum(r["timeout"] == "1" for r in rows),
-        **dict.fromkeys(LATENCY, math.nan),
+        **latency_stats(times),
     }
-    if times:
-        summary.update(
-            median_ms=statistics.median(times),
-            p95_ms=times[math.ceil(0.95 * len(times)) - 1],
-            average_ms=statistics.fmean(times),
-            min_ms=times[0],
-            max_ms=times[-1],
-        )
-    return summary
 
 
 def write_csv(path, rows):
