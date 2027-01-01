@@ -1,0 +1,124 @@
+== before profile ==
+-- sensor1
+target=broker address=10.77.20.2 interface=eth0
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.77.20.2) 56(84) bytes of data.
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=1 ttl=64 time=0.101 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=2 ttl=64 time=0.075 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=3 ttl=64 time=0.225 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=4 ttl=64 time=0.099 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=5 ttl=64 time=0.132 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4084ms
+rtt min/avg/max/mdev = 0.075/0.126/0.225/0.052 ms
+-- sensor2
+target=broker address=10.77.20.2 interface=eth0
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.77.20.2) 56(84) bytes of data.
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=1 ttl=64 time=0.103 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=2 ttl=64 time=0.191 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=3 ttl=64 time=0.135 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=4 ttl=64 time=0.153 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=5 ttl=64 time=0.076 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4098ms
+rtt min/avg/max/mdev = 0.076/0.131/0.191/0.039 ms
+== profile P2 applied ==
+-- sensor1
+target=broker address=10.77.20.2 interface=eth0
+qdisc netem 8006: root refcnt 9 limit 1000 delay 50ms loss 1% seed 2688609712872336238
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.77.20.2) 56(84) bytes of data.
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=1 ttl=64 time=53.6 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=2 ttl=64 time=51.3 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=3 ttl=64 time=51.1 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=4 ttl=64 time=52.5 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=5 ttl=64 time=51.0 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4010ms
+rtt min/avg/max/mdev = 50.950/51.892/53.603/1.015 ms
+-- sensor2
+target=broker address=10.77.20.2 interface=eth0
+qdisc netem 8007: root refcnt 9 limit 1000 delay 50ms loss 1% seed 12353023116812603697
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.77.20.2) 56(84) bytes of data.
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=1 ttl=64 time=51.9 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=2 ttl=64 time=53.1 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=3 ttl=64 time=53.6 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=4 ttl=64 time=52.0 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=5 ttl=64 time=50.6 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4014ms
+rtt min/avg/max/mdev = 50.586/52.233/53.627/1.061 ms
+== after measurements ==
+-- sensor1
+target=broker address=10.77.20.2 interface=eth0
+qdisc netem 8006: root refcnt 9 limit 1000 delay 50ms loss 1% seed 2688609712872336238
+ Sent 423039 bytes 2025 pkt (dropped 19, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.77.20.2) 56(84) bytes of data.
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=1 ttl=64 time=52.3 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=2 ttl=64 time=50.7 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=3 ttl=64 time=51.1 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=4 ttl=64 time=50.5 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=5 ttl=64 time=52.2 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4009ms
+rtt min/avg/max/mdev = 50.504/51.351/52.324/0.759 ms
+-- sensor2
+target=broker address=10.77.20.2 interface=eth0
+qdisc netem 8007: root refcnt 9 limit 1000 delay 50ms loss 1% seed 12353023116812603697
+ Sent 423235 bytes 2030 pkt (dropped 19, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.77.20.2) 56(84) bytes of data.
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=1 ttl=64 time=52.0 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=2 ttl=64 time=56.5 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=3 ttl=64 time=52.0 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=4 ttl=64 time=53.9 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=5 ttl=64 time=51.4 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4011ms
+rtt min/avg/max/mdev = 51.434/53.160/56.457/1.837 ms
+== profile removed ==
+-- sensor1
+target=broker address=10.77.20.2 interface=eth0
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.77.20.2) 56(84) bytes of data.
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=1 ttl=64 time=0.244 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=2 ttl=64 time=0.742 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=3 ttl=64 time=0.496 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=4 ttl=64 time=0.621 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=5 ttl=64 time=0.409 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4093ms
+rtt min/avg/max/mdev = 0.244/0.502/0.742/0.171 ms
+-- sensor2
+target=broker address=10.77.20.2 interface=eth0
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.77.20.2) 56(84) bytes of data.
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=1 ttl=64 time=0.125 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=2 ttl=64 time=0.119 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=3 ttl=64 time=0.483 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=4 ttl=64 time=0.318 ms
+64 bytes from comnet-project-broker-1.comnet-project_devices (10.77.20.2): icmp_seq=5 ttl=64 time=0.076 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4107ms
+rtt min/avg/max/mdev = 0.076/0.224/0.483/0.154 ms
