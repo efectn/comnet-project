@@ -6,8 +6,8 @@ kanıt bağlantılarını güncelleyin. Sonraki aşamaları etkileyen sorunları
 
 ## Mevcut durum
 
-Görev 1–5, Görev 6'nın MQTT veri toplama (Aşama 2) ve HTTP ölçüm bölümleri ile
-Görev 7 (Aşama 3) tamamlandı. Dokuz servis tanımlı ve tüm üç ağ kullanımda. Şemadaki ağ
+Görev 1–8 tamamlandı. Görev 9–10 kapsamında ortak rapor (`rapor.pdf`), video ve
+teslim paketi kaldı. Dokuz servis tanımlı ve tüm üç ağ kullanımda. Şemadaki ağ
 geçitleri varsayılan kuruluma aittir.
 
 ```mermaid
@@ -83,6 +83,13 @@ flowchart LR
   `--duration`, `--output` ve `--ready-file` seçeneklerini destekler;
   varsayılan arka plan servisi `EXPERIMENT_ID=live` ile çalıştığından
   deney koşularının verileriyle karışmaz.
+- **Docker olaylarını deney sırasında kaydedin.** Docker yalnızca son 256 olayı
+  saklar ve sağlık kontrolleri bu listeyi kısa sürede doldurur. İlk kesinti
+  denemesinde sonradan sorgulanan `app1` olayları bu yüzden boş geldi.
+  `run-failover.sh` olayları canlı kaydeder.
+- **Compose `concurrent map writes` hatası:** Docker Compose v2.35.0, imajları
+  ilk kez indirirken bir kez bu hatayla çöktü. `./scripts/up.sh` komutunu
+  yeniden çalıştırmak yeterli oldu.
 - **Yük dağıtımını sınarken** `./scripts/check.sh` ile aynı anda portala başka
   istek göndermeyin. Ek istekler beklenen sırayı değiştirir. Betik ayrıca
   [Caddy erişim kayıtlarında](evidence/20261226T231002Z-9SIwn7/proxy.log)
@@ -163,10 +170,34 @@ bir istek zaman aşımına uğradı. Proxy kayıtlarında karşılık gelen yava
 hatalı istek görülmedi; neden belirlenemedi ve ölçüm veride tutuldu. P0'ın
 üçüncü tekrarındaki yüksek p95 değerinin nedeni de belirlenmedi.
 
-## Sonraki aşamalar
+## Aşama 4 (Görev 6 MQTT, Görev 8 ve son testler) için kanıtlar
 
-Aşağıdaki sayılar deney planına aittir. Aşama 3 ölçümleri yukarıdadır; Aşama 4
-ölçümleri henüz yapılmadı.
+Docker Desktop'ın Linux sanal makinesinde (çekirdek 6.10.14-linuxkit, arm64)
+Docker Engine 28.0.4 ile yapıldı; betikler Ubuntu 24.04 konteynerinden
+çalıştırıldı. Ayrıntılı tablolar ve yorumlar
+[rapor bölümündedir](docs/rapor-asama4.md).
+
+- MQTT: [ham veri](results/raw/mqtt_20270101T091151Z/),
+  [özet ve grafikler](results/figures/mqtt_20270101T091151Z/),
+  [`qdisc`, ping ve koşu günlükleri](evidence/mqtt_20270101T091151Z/)
+- Kesinti: [ham veri ve olaylar](results/raw/failover_20270101T090706Z/),
+  [özet ve grafik](results/figures/failover_20270101T090706Z/),
+  [Caddy günlükleri](evidence/failover_20270101T090706Z/)
+- [Temiz kurulum](evidence/20270101T090649Z-clean-install/clean-install.log)
+  deneylerden önce, [check.log](evidence/20270101T095430Z-i468Xs/check.log) ve
+  [check-mqtt.log](evidence/20270101T095430Z-IXYP5A/check-mqtt.log) deneylerden
+  sonra alındı. Son durumda `client1`, `sensor1` ve `sensor2` üzerinde `netem`
+  kuralı kalmadı.
+
+18 MQTT koşusunda 4320 mesajın tamamı ulaştı, yinelenen mesaj görülmedi. P2'de
+QoS 1 teslim oranı QoS 0 ile eşit (%100) çıktı; hipotezle çelişmiyor, ancak
+QoS 1'in üstünlüğünü göstermiyor. Kesinti deneyinde iki tekrarda birer istek
+502 aldı ve toparlanma 1517 ve 1712 ms sürdü. Bir tekrarda ölçüm
+çözünürlüğünde kesinti gözlenmedi.
+
+## Deney planı
+
+Aşağıdaki sayılar deney planına aittir; ölçümler yukarıdadır.
 
 ### Aşama 3 — Ağ profilleri ve HTTP (Görev 6–7)
 
@@ -258,6 +289,8 @@ olacağı yönünde. Sonuçlar beklentiyi karşılamazsa nedenlerini tartışın
   sensör/collector uygulamaları, güvenlik/veri toplama test betiği ve
   belgeler için yapay zekâdan yararlanıldı. Üçüncü aşamada `netem` ve HTTP
   deney betikleri, analiz betiği ve belgeler için yapay zekâdan yararlanıldı.
+  Dördüncü aşamada MQTT ve kesinti deneyi betikleri, analiz betikleri, deney
+  koşuları ve belgeler için yapay zekâdan yararlanıldı.
 
 ## Commit düzeni
 

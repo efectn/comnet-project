@@ -198,6 +198,80 @@ Ham veriler `results/raw/http_<zaman>/`, özet tablolar ve grafikler
 `results/figures/http_<zaman>/`, qdisc ve ping çıktıları
 `evidence/http_<zaman>/` altında saklanır.
 
+## MQTT deneyleri
+
+Deney, sistem çalışırken aşağıdaki komutlarla yapılır:
+
+```bash
+./scripts/run-mqtt.sh
+python3 scripts/analyze_mqtt.py results/raw/mqtt_<zaman>
+```
+
+Üç profil, iki QoS düzeyi (0 ve 1) ve üç tekrarla 18 koşu yapılır ve yaklaşık
+45 dakika sürer. Her koşuda iki sensör saniyede bir mesajla 120'şer mesaj
+gönderir (toplam 4320). Profil iki sensörün de çıkış arayüzüne uygulanır.
+Yayın, `collector` aboneliği broker tarafından onaylandıktan sonra başlar.
+Son yayından sonra 15 saniye daha beklenir.
+
+- Abonelik QoS düzeyi her koşuda 1'dir, yani yayın QoS düzeyinden düşük olmaz.
+  `retain` kapalıdır. Her istemci `clean_start` ile yeni bir oturum açar.
+- QoS 0 ve 1 koşuları her tekrarda art arda yapılır. Böylece ana makinedeki
+  yavaş değişimler iki düzeyi de benzer biçimde etkiler.
+- Arka plandaki `live` sensör yayını deney sırasında da sürer. Her koşuda aynı
+  olan bu yük, `experiment_id` farklı olduğu için deney CSV'lerine karışmaz.
+- Üretilen mesaj sayısı sensör çıktısından `produced.csv` dosyasına yazılır.
+  Teslim oranı, benzersiz `(experiment_id, sensor_id, seq)` sayısının bu sayıya
+  bölümüdür. Gecikme, her mesajın ilk alımından hesaplanır. Yinelenenler ayrı
+  sayılır. p95 yöntemi HTTP analiziyle aynıdır.
+
+Kısa bir gösterim için ortam değişkenleri kullanılabilir. Bu örnek yaklaşık
+bir dakika sürer:
+
+```bash
+PROFILES=P2 REPEATS=1 MESSAGE_COUNT=10 ./scripts/run-mqtt.sh
+```
+
+## Kesinti deneyi
+
+```bash
+./scripts/run-failover.sh
+python3 scripts/analyze_failover.py results/raw/failover_<zaman>
+```
+
+`client1`, kural uygulanmamış ağda 90 saniye boyunca saniyede bir istek
+gönderir (zaman aşımı 1 saniye). İlk istekten 30 saniye sonra `app1`
+durdurulur, 60 saniye sonra yeniden başlatılır. Deney üç kez tekrarlanır;
+her tekrar iki sunucu da yanıt verirken başlar. Tek tekrar için
+`REPEATS=1 ./scripts/run-failover.sh` kullanılabilir.
+
+- `r<tekrar>_events.csv`, Docker olaylarını nanosaniye cinsinden Unix zamanı
+  olarak içerir: `kill` durdurma sinyalinin gönderildiği, `die` sürecin
+  sonlandığı, `start` konteynerin başladığı andır. Docker, Caddy ve istemci aynı
+  sistem saatini kullanır.
+- Toparlanma süresi, `die` anından sonraki ilk beş ardışık başarılı isteğin
+  ilkine kadar geçen süredir. İstekler saniyede bir gönderildiği için ölçüm
+  çözünürlüğü yaklaşık 1 saniyedir. Hiç istek başarısız olmadıysa “ölçüm
+  çözünürlüğünde kesinti gözlenmedi” sonucu yazılır.
+- Caddy, `round_robin` ile dağıtım yapar, `/health` yolunu iki saniyede bir
+  sorgular ve yanıt vermeyen sunucuyu sıradan çıkarır. Bu mekanizma ikinci
+  sunucuya yönlendirmedir; `app1` için yapılan bir onarım değildir.
+
+İki deneyin ham verileri `results/raw/`, özet tabloları ve grafikleri
+`results/figures/`, günlükleri `evidence/` altında kendi adlarıyla saklanır.
+
+Son ölçümlerin tabloları ve yorumları [docs/rapor-asama4.md](docs/rapor-asama4.md)
+dosyasındadır.
+
+## Teslim paketi
+
+Değişiklikler commit edildikten ve `rapor.pdf` depoya eklendikten sonra paket
+yalnızca Git'teki dosyalardan oluşturulur. Yerel anahtarlar ve parolalar
+pakete girmez:
+
+```bash
+git archive --format=zip -o BA_2026_2027_10.zip HEAD
+```
+
 ## Durdurma ve temizleme
 
 `./scripts/down.sh` konteynerleri ve ağları kaldırır. Sertifikalar ve yerel
