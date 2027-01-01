@@ -1,0 +1,244 @@
+=== Versions and Compose status ===
+Linux 6.10.14-linuxkit aarch64
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+Docker 28.0.4 / 28.0.4
+Docker Compose version v2.35.0
+Compose config OK
+NAME                         IMAGE                              COMMAND                  SERVICE     CREATED          STATUS                    PORTS
+comnet-project-app1-1        python:3.13.9-alpine3.22           "python /app/server.…"   app1        47 minutes ago   Up 43 minutes (healthy)   
+comnet-project-app2-1        python:3.13.9-alpine3.22           "python /app/server.…"   app2        47 minutes ago   Up 47 minutes (healthy)   
+comnet-project-broker-1      eclipse-mosquitto:2.0.22-openssl   "/bin/sh -ec 'mkdir …"   broker      47 minutes ago   Up 47 minutes (healthy)   1883/tcp
+comnet-project-client1-1     comnet-project-client:1.0.0        "sleep infinity"         client1     47 minutes ago   Up 47 minutes             
+comnet-project-client2-1     comnet-project-client:1.0.0        "sleep infinity"         client2     47 minutes ago   Up 47 minutes             
+comnet-project-collector-1   comnet-project-collector:1.0.0     "python -u /app/coll…"   collector   47 minutes ago   Up 47 minutes (healthy)   
+comnet-project-proxy-1       caddy:2.10.2-alpine                "caddy run --config …"   proxy       47 minutes ago   Up 47 minutes (healthy)   80/tcp, 443/tcp, 2019/tcp, 443/udp
+comnet-project-sensor1-1     comnet-project-sensor:1.0.0        "python -u /app/sens…"   sensor1     47 minutes ago   Up 47 minutes             
+comnet-project-sensor2-1     comnet-project-sensor:1.0.0        "python -u /app/sens…"   sensor2     47 minutes ago   Up 47 minutes             
+mosquitto version 2.0.22
+sensor Python 3.13.9 paho-mqtt 2.1.0
+collector Python 3.13.9 paho-mqtt 2.1.0
+=== Network membership, ip_forward, and host port checks ===
+comnet-project_users internal=false [{"Subnet":"10.77.10.0/24"}] comnet-project-client2-1=10.77.10.3/24 comnet-project-proxy-1=10.77.10.4/24 comnet-project-client1-1=10.77.10.2/24 
+comnet-project_devices internal=false [{"Subnet":"10.77.20.0/24"}] comnet-project-sensor1-1=10.77.20.4/24 comnet-project-broker-1=10.77.20.2/24 comnet-project-sensor2-1=10.77.20.3/24 
+comnet-project_backend internal=true [{"Subnet":"10.77.30.0/24"}] comnet-project-broker-1=10.77.30.4/24 comnet-project-proxy-1=10.77.30.6/24 comnet-project-app2-1=10.77.30.2/24 comnet-project-app1-1=10.77.30.3/24 comnet-project-collector-1=10.77.30.5/24 
+host_ports broker: none
+host_ports collector: none
+host_ports sensor1: none
+host_ports sensor2: none
+host_ports app1: none
+host_ports app2: none
+sensor1: comnet-project_devices 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host proto kernel_lo 
+       valid_lft forever preferred_lft forever
+2: tunl0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN group default qlen 1000
+    link/ipip 0.0.0.0 brd 0.0.0.0
+3: gre0@NONE: <NOARP> mtu 1476 qdisc noop state DOWN group default qlen 1000
+    link/gre 0.0.0.0 brd 0.0.0.0
+4: gretap0@NONE: <BROADCAST,MULTICAST> mtu 1462 qdisc noop state DOWN group default qlen 1000
+    link/ether 00:00:00:00:00:00 brd ff:ff:ff:ff:ff:ff
+5: erspan0@NONE: <BROADCAST,MULTICAST> mtu 1450 qdisc noop state DOWN group default qlen 1000
+    link/ether 00:00:00:00:00:00 brd ff:ff:ff:ff:ff:ff
+6: ip_vti0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN group default qlen 1000
+    link/ipip 0.0.0.0 brd 0.0.0.0
+7: ip6_vti0@NONE: <NOARP> mtu 1428 qdisc noop state DOWN group default qlen 1000
+    link/tunnel6 :: brd :: permaddr 4e73:7244:8b::
+8: sit0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN group default qlen 1000
+    link/sit 0.0.0.0 brd 0.0.0.0
+9: ip6tnl0@NONE: <NOARP> mtu 1452 qdisc noop state DOWN group default qlen 1000
+    link/tunnel6 :: brd :: permaddr 423f:4ac7:f16e::
+10: ip6gre0@NONE: <NOARP> mtu 1448 qdisc noop state DOWN group default qlen 1000
+    link/gre6 :: brd :: permaddr e0f:6ed:fafb::
+11: eth0@if470: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 76:a5:6e:05:bd:9d brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 10.77.20.4/24 brd 10.77.20.255 scope global eth0
+       valid_lft forever preferred_lft forever
+default via 10.77.20.1 dev eth0 
+10.77.20.0/24 dev eth0 proto kernel scope link src 10.77.20.4 
+sensor2: comnet-project_devices 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host proto kernel_lo 
+       valid_lft forever preferred_lft forever
+2: tunl0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN group default qlen 1000
+    link/ipip 0.0.0.0 brd 0.0.0.0
+3: gre0@NONE: <NOARP> mtu 1476 qdisc noop state DOWN group default qlen 1000
+    link/gre 0.0.0.0 brd 0.0.0.0
+4: gretap0@NONE: <BROADCAST,MULTICAST> mtu 1462 qdisc noop state DOWN group default qlen 1000
+    link/ether 00:00:00:00:00:00 brd ff:ff:ff:ff:ff:ff
+5: erspan0@NONE: <BROADCAST,MULTICAST> mtu 1450 qdisc noop state DOWN group default qlen 1000
+    link/ether 00:00:00:00:00:00 brd ff:ff:ff:ff:ff:ff
+6: ip_vti0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN group default qlen 1000
+    link/ipip 0.0.0.0 brd 0.0.0.0
+7: ip6_vti0@NONE: <NOARP> mtu 1428 qdisc noop state DOWN group default qlen 1000
+    link/tunnel6 :: brd :: permaddr bad3:9793:28f2::
+8: sit0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN group default qlen 1000
+    link/sit 0.0.0.0 brd 0.0.0.0
+9: ip6tnl0@NONE: <NOARP> mtu 1452 qdisc noop state DOWN group default qlen 1000
+    link/tunnel6 :: brd :: permaddr 255:4cc7:b9ff::
+10: ip6gre0@NONE: <NOARP> mtu 1448 qdisc noop state DOWN group default qlen 1000
+    link/gre6 :: brd :: permaddr f663:3690:4bed::
+11: eth0@if469: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 46:76:ec:62:70:cb brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 10.77.20.3/24 brd 10.77.20.255 scope global eth0
+       valid_lft forever preferred_lft forever
+default via 10.77.20.1 dev eth0 
+10.77.20.0/24 dev eth0 proto kernel scope link src 10.77.20.3 
+collector: comnet-project_backend 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+2: tunl0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN qlen 1000
+    link/ipip 0.0.0.0 brd 0.0.0.0
+3: gre0@NONE: <NOARP> mtu 1476 qdisc noop state DOWN qlen 1000
+    link/gre 0.0.0.0 brd 0.0.0.0
+4: gretap0@NONE: <BROADCAST,MULTICAST> mtu 1462 qdisc noop state DOWN qlen 1000
+    link/ether 00:00:00:00:00:00 brd ff:ff:ff:ff:ff:ff
+5: erspan0@NONE: <BROADCAST,MULTICAST> mtu 1450 qdisc noop state DOWN qlen 1000
+    link/ether 00:00:00:00:00:00 brd ff:ff:ff:ff:ff:ff
+6: ip_vti0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN qlen 1000
+    link/ipip 0.0.0.0 brd 0.0.0.0
+7: ip6_vti0@NONE: <NOARP> mtu 1428 qdisc noop state DOWN qlen 1000
+    link/tunnel6 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00 brd 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00
+8: sit0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN qlen 1000
+    link/sit 0.0.0.0 brd 0.0.0.0
+9: ip6tnl0@NONE: <NOARP> mtu 1452 qdisc noop state DOWN qlen 1000
+    link/tunnel6 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00 brd 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00
+10: ip6gre0@NONE: <NOARP> mtu 1448 qdisc noop state DOWN qlen 1000
+    link/[823] 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00 brd 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00
+11: eth0@if471: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    link/ether c6:a8:1a:f9:76:2d brd ff:ff:ff:ff:ff:ff
+    inet 10.77.30.5/24 brd 10.77.30.255 scope global eth0
+       valid_lft forever preferred_lft forever
+10.77.30.0/24 dev eth0 scope link  src 10.77.30.5 
+broker: comnet-project_backend comnet-project_devices 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+2: tunl0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN qlen 1000
+    link/ipip 0.0.0.0 brd 0.0.0.0
+3: gre0@NONE: <NOARP> mtu 1476 qdisc noop state DOWN qlen 1000
+    link/gre 0.0.0.0 brd 0.0.0.0
+4: gretap0@NONE: <BROADCAST,MULTICAST> mtu 1462 qdisc noop state DOWN qlen 1000
+    link/ether 00:00:00:00:00:00 brd ff:ff:ff:ff:ff:ff
+5: erspan0@NONE: <BROADCAST,MULTICAST> mtu 1450 qdisc noop state DOWN qlen 1000
+    link/ether 00:00:00:00:00:00 brd ff:ff:ff:ff:ff:ff
+6: ip_vti0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN qlen 1000
+    link/ipip 0.0.0.0 brd 0.0.0.0
+7: ip6_vti0@NONE: <NOARP> mtu 1428 qdisc noop state DOWN qlen 1000
+    link/tunnel6 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00 brd 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00
+8: sit0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN qlen 1000
+    link/sit 0.0.0.0 brd 0.0.0.0
+9: ip6tnl0@NONE: <NOARP> mtu 1452 qdisc noop state DOWN qlen 1000
+    link/tunnel6 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00 brd 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00
+10: ip6gre0@NONE: <NOARP> mtu 1448 qdisc noop state DOWN qlen 1000
+    link/[823] 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00 brd 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00
+11: eth0@if466: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    link/ether be:dd:5e:85:77:00 brd ff:ff:ff:ff:ff:ff
+    inet 10.77.20.2/24 brd 10.77.20.255 scope global eth0
+       valid_lft forever preferred_lft forever
+12: eth1@if468: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    link/ether b2:fa:ba:0c:21:14 brd ff:ff:ff:ff:ff:ff
+    inet 10.77.30.4/24 brd 10.77.30.255 scope global eth1
+       valid_lft forever preferred_lft forever
+default via 10.77.20.1 dev eth0 
+10.77.20.0/24 dev eth0 scope link  src 10.77.20.2 
+10.77.30.0/24 dev eth1 scope link  src 10.77.30.4 
+=== Plain MQTT port 1883 disabled check ===
+Plain port 1883 closed as expected: [Errno 111] Connection refused
+=== TLS certificate chain and hostname verification ===
+TLS positive check from sensor1 -> broker:8883
+TLS ok: TLSv1.3 TLS_AES_256_GCM_SHA384 subject= ((('commonName', 'broker'),),) san= (('DNS', 'broker'),)
+TLS positive check from collector -> broker:8883
+TLS ok: TLSv1.3 TLS_AES_256_GCM_SHA384 subject= ((('commonName', 'broker'),),) san= (('DNS', 'broker'),)
+TLS negative hostname check from sensor1 -> 10.77.20.2:8883
+Hostname verification rejected IP as expected: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: IP address mismatch, certificate is not valid for '10.77.20.2'. (_ssl.c:1032)
+TLS negative untrusted CA check from sensor1 -> broker:8883
+Untrusted CA rejected as expected: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1032)
+=== Authentication and ACL authorization tests (application layer) ===
+Test: anonymous connection rejected
+MQTT connect rejected for sensor1: Not authorized
+
+anonymous exit_code=2
+Test: wrong password rejected
+MQTT connect rejected for sensor1: Not authorized
+
+wrong_password exit_code=2
+
+SUBSCRIBED topics=campus/g10/sensor1/temperature,campus/g10/sensor2/temperature qos=1 experiment_id=acl_probe_20270101T095437Z output=/tmp/acl_probe_20270101T095437Z.csv
+Test: sensor1 unauthorized publish to campus/g10/sensor2/temperature
+Connected sensor=sensor1 topic=campus/g10/sensor2/temperature qos=1 experiment_id=acl_probe_20270101T095437Z count=1
+Publish rejected by broker seq=1 mid=1 reason=Not authorized
+Finished sensor=sensor1 published=1 rejected=1 errors=0
+
+sensor1->sensor2_topic exit_code=3
+Test: sensor2 unauthorized publish to campus/g10/sensor1/temperature
+Connected sensor=sensor2 topic=campus/g10/sensor1/temperature qos=1 experiment_id=acl_probe_20270101T095437Z count=1
+Finished sensor=sensor2 published=1 rejected=1 errors=0
+Publish rejected by broker seq=1 mid=1 reason=Not authorized
+
+sensor2->sensor1_topic exit_code=3
+Test: collector unauthorized publish to campus/g10/sensor1/temperature
+collector publish PUBACK reason=Not authorized
+
+collector->sensor1_topic exit_code=3
+Received signal 15, stopping collector
+Collector finished recorded=0 output=/tmp/acl_probe_20270101T095437Z.csv
+Unauthorized probe CSV line count (header only = 1): 1
+--- Broker ACL log excerpts ---
+2027-01-01T09:54:37: Sending CONNACK to sensor1-c86d1340 (0, 135)
+2027-01-01T09:54:37: Client sensor1-c86d1340 disconnected, not authorised.
+2027-01-01T09:54:37: Sending CONNACK to sensor1-a3fb1379 (0, 135)
+2027-01-01T09:54:37: Client sensor1-a3fb1379 disconnected, not authorised.
+2027-01-01T09:54:37: Sending CONNACK to collector-555a55f0 (0, 0)
+2027-01-01T09:54:39: Sending CONNACK to sensor1-f6af9000 (0, 0)
+2027-01-01T09:54:39: Denied PUBLISH from sensor1-f6af9000 (d0, q1, r0, m1, 'campus/g10/sensor2/temperature', ... (129 bytes))
+2027-01-01T09:54:39: Sending CONNACK to sensor2-b5ab23be (0, 0)
+2027-01-01T09:54:39: Denied PUBLISH from sensor2-b5ab23be (d0, q1, r0, m1, 'campus/g10/sensor1/temperature', ... (130 bytes))
+2027-01-01T09:54:39: Sending CONNACK to collector-pubtest-1be71bf9 (0, 0)
+2027-01-01T09:54:39: Denied PUBLISH from collector-pubtest-1be71bf9 (d0, q1, r0, m1, 'campus/g10/sensor1/temperature', ... (140 bytes))
+Denied PUBLISH count in broker log: 3
+2027-01-01T09:54:39: Denied PUBLISH from sensor1-f6af9000 (d0, q1, r0, m1, 'campus/g10/sensor2/temperature', ... (129 bytes))
+2027-01-01T09:54:39: Denied PUBLISH from sensor2-b5ab23be (d0, q1, r0, m1, 'campus/g10/sensor1/temperature', ... (130 bytes))
+2027-01-01T09:54:39: Denied PUBLISH from collector-pubtest-1be71bf9 (d0, q1, r0, m1, 'campus/g10/sensor1/temperature', ... (140 bytes))
+=== Network isolation tests (L3/L4 layer, separate from ACL) ===
+Confirm target running: proxy -> app1 (http://10.77.30.3:8080/health)
+Negative isolation test: sensor1 -> app1 (10.77.30.3:8080)
+Blocked as expected: timed out
+Negative isolation test: sensor2 -> app1 (10.77.30.3:8080)
+Blocked as expected: timed out
+Confirm target running: proxy -> app2 (http://10.77.30.2:8080/health)
+Negative isolation test: sensor1 -> app2 (10.77.30.2:8080)
+Blocked as expected: timed out
+Negative isolation test: sensor2 -> app2 (10.77.30.2:8080)
+Blocked as expected: timed out
+Negative isolation test: client1 -> broker (devices 10.77.20.2:8883)
+Blocked as expected: timed out
+Negative isolation test: client1 -> broker (backend 10.77.30.4:8883)
+Blocked as expected: timed out
+=== 60-second end-to-end MQTT data collection test ===
+
+SUBSCRIBED topics=campus/g10/sensor1/temperature,campus/g10/sensor2/temperature qos=1 experiment_id=stage2_baseline_20270101T095457Z output=/data/raw/stage2_baseline_20270101T095457Z.csv
+Connected sensor=sensor2 topic=campus/g10/sensor2/temperature qos=0 experiment_id=stage2_baseline_20270101T095457Z count=61
+Connected sensor=sensor1 topic=campus/g10/sensor1/temperature qos=0 experiment_id=stage2_baseline_20270101T095457Z count=61
+Finished sensor=sensor2 published=61 rejected=0 errors=0
+Finished sensor=sensor1 published=61 rejected=0 errors=0
+Received signal 15, stopping collector
+Collector finished recorded=122 output=/data/raw/stage2_baseline_20270101T095457Z.csv
+CSV verified: /data/raw/stage2_baseline_20270101T095457Z.csv
+Total rows=122 unique=122 duplicates=0 span_s=60.02
+sensor1: count=61 temp_mean=24.57C temp_min=23.21C temp_max=25.58C lat_median=2.702ms lat_p95=10.788ms
+sensor2: count=61 temp_mean=15.79C temp_min=10.25C temp_max=22.35C lat_median=2.579ms lat_p95=9.872ms
+Collected CSV saved at: results/raw/stage2_baseline_20270101T095457Z.csv
+MQTT security, isolation, and 60s data collection checks passed

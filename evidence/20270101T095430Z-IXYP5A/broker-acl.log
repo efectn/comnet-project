@@ -1,0 +1,77 @@
+2027-01-01T09:54:37: New connection from 10.77.20.4:49176 on port 8883.
+2027-01-01T09:54:37: OpenSSL Error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
+2027-01-01T09:54:37: Client <unknown> disconnected: Protocol error.
+2027-01-01T09:54:37: Received PUBLISH from sensor1-afc51ac2 (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (111 bytes))
+2027-01-01T09:54:37: Sending PUBLISH to collector-001b499f (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (111 bytes))
+2027-01-01T09:54:37: Received PUBLISH from sensor2-c1865f4d (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (111 bytes))
+2027-01-01T09:54:37: Sending PUBLISH to collector-001b499f (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (111 bytes))
+2027-01-01T09:54:37: New connection from 10.77.20.4:56521 on port 8883.
+2027-01-01T09:54:37: Sending CONNACK to sensor1-c86d1340 (0, 135)
+2027-01-01T09:54:37: Client sensor1-c86d1340 disconnected, not authorised.
+2027-01-01T09:54:37: New connection from 10.77.20.4:53157 on port 8883.
+2027-01-01T09:54:37: Sending CONNACK to sensor1-a3fb1379 (0, 135)
+2027-01-01T09:54:37: Client sensor1-a3fb1379 disconnected, not authorised.
+2027-01-01T09:54:37: New connection from 10.77.30.5:42969 on port 8883.
+2027-01-01T09:54:37: New client connected from 10.77.30.5:42969 as collector-555a55f0 (p5, c1, k60, u'collector').
+2027-01-01T09:54:37: No will message specified.
+2027-01-01T09:54:37: Sending CONNACK to collector-555a55f0 (0, 0)
+2027-01-01T09:54:37: Received SUBSCRIBE from collector-555a55f0
+2027-01-01T09:54:37: 	campus/g10/sensor1/temperature (QoS 1)
+2027-01-01T09:54:37: collector-555a55f0 1 campus/g10/sensor1/temperature
+2027-01-01T09:54:37: 	campus/g10/sensor2/temperature (QoS 1)
+2027-01-01T09:54:37: collector-555a55f0 1 campus/g10/sensor2/temperature
+2027-01-01T09:54:37: Sending SUBACK to collector-555a55f0
+2027-01-01T09:54:38: Received PUBLISH from sensor1-afc51ac2 (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (111 bytes))
+2027-01-01T09:54:38: Sending PUBLISH to collector-001b499f (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (111 bytes))
+2027-01-01T09:54:38: Sending PUBLISH to collector-555a55f0 (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (111 bytes))
+2027-01-01T09:54:38: Received PUBLISH from sensor2-c1865f4d (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (110 bytes))
+2027-01-01T09:54:38: Sending PUBLISH to collector-001b499f (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (110 bytes))
+2027-01-01T09:54:38: Sending PUBLISH to collector-555a55f0 (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (110 bytes))
+2027-01-01T09:54:39: New connection from 10.77.20.4:34773 on port 8883.
+2027-01-01T09:54:39: New client connected from 10.77.20.4:34773 as sensor1-f6af9000 (p5, c1, k60, u'sensor1').
+2027-01-01T09:54:39: No will message specified.
+2027-01-01T09:54:39: Sending CONNACK to sensor1-f6af9000 (0, 0)
+2027-01-01T09:54:39: Denied PUBLISH from sensor1-f6af9000 (d0, q1, r0, m1, 'campus/g10/sensor2/temperature', ... (129 bytes))
+2027-01-01T09:54:39: Sending PUBACK to sensor1-f6af9000 (m1, rc135)
+2027-01-01T09:54:39: Received DISCONNECT from sensor1-f6af9000
+2027-01-01T09:54:39: Client sensor1-f6af9000 disconnected.
+2027-01-01T09:54:39: Received PUBLISH from sensor1-afc51ac2 (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (111 bytes))
+2027-01-01T09:54:39: Sending PUBLISH to collector-001b499f (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (111 bytes))
+2027-01-01T09:54:39: Sending PUBLISH to collector-555a55f0 (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (111 bytes))
+2027-01-01T09:54:39: Received PUBLISH from sensor2-c1865f4d (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (111 bytes))
+2027-01-01T09:54:39: Sending PUBLISH to collector-001b499f (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (111 bytes))
+2027-01-01T09:54:39: Sending PUBLISH to collector-555a55f0 (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (111 bytes))
+2027-01-01T09:54:39: New connection from 10.77.20.3:36101 on port 8883.
+2027-01-01T09:54:39: New client connected from 10.77.20.3:36101 as sensor2-b5ab23be (p5, c1, k60, u'sensor2').
+2027-01-01T09:54:39: No will message specified.
+2027-01-01T09:54:39: Sending CONNACK to sensor2-b5ab23be (0, 0)
+2027-01-01T09:54:39: Denied PUBLISH from sensor2-b5ab23be (d0, q1, r0, m1, 'campus/g10/sensor1/temperature', ... (130 bytes))
+2027-01-01T09:54:39: Sending PUBACK to sensor2-b5ab23be (m1, rc135)
+2027-01-01T09:54:39: Received DISCONNECT from sensor2-b5ab23be
+2027-01-01T09:54:39: Client sensor2-b5ab23be disconnected.
+2027-01-01T09:54:39: New connection from 10.77.30.5:41823 on port 8883.
+2027-01-01T09:54:39: New client connected from 10.77.30.5:41823 as collector-pubtest-1be71bf9 (p5, c1, k30, u'collector').
+2027-01-01T09:54:39: No will message specified.
+2027-01-01T09:54:39: Sending CONNACK to collector-pubtest-1be71bf9 (0, 0)
+2027-01-01T09:54:39: Denied PUBLISH from collector-pubtest-1be71bf9 (d0, q1, r0, m1, 'campus/g10/sensor1/temperature', ... (140 bytes))
+2027-01-01T09:54:39: Sending PUBACK to collector-pubtest-1be71bf9 (m1, rc135)
+2027-01-01T09:54:39: Received DISCONNECT from collector-pubtest-1be71bf9
+2027-01-01T09:54:39: Client collector-pubtest-1be71bf9 disconnected.
+2027-01-01T09:54:40: Received PUBLISH from sensor1-afc51ac2 (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (110 bytes))
+2027-01-01T09:54:40: Sending PUBLISH to collector-001b499f (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (110 bytes))
+2027-01-01T09:54:40: Sending PUBLISH to collector-555a55f0 (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (110 bytes))
+2027-01-01T09:54:40: Received PUBLISH from sensor2-c1865f4d (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (111 bytes))
+2027-01-01T09:54:40: Sending PUBLISH to collector-001b499f (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (111 bytes))
+2027-01-01T09:54:40: Sending PUBLISH to collector-555a55f0 (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (111 bytes))
+2027-01-01T09:54:41: Received PUBLISH from sensor1-afc51ac2 (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (110 bytes))
+2027-01-01T09:54:41: Sending PUBLISH to collector-001b499f (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (110 bytes))
+2027-01-01T09:54:41: Sending PUBLISH to collector-555a55f0 (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (110 bytes))
+2027-01-01T09:54:41: Received PUBLISH from sensor2-c1865f4d (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (111 bytes))
+2027-01-01T09:54:41: Sending PUBLISH to collector-001b499f (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (111 bytes))
+2027-01-01T09:54:41: Sending PUBLISH to collector-555a55f0 (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (111 bytes))
+2027-01-01T09:54:42: Received DISCONNECT from collector-555a55f0
+2027-01-01T09:54:42: Client collector-555a55f0 disconnected.
+2027-01-01T09:54:42: Received PUBLISH from sensor1-afc51ac2 (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (111 bytes))
+2027-01-01T09:54:42: Sending PUBLISH to collector-001b499f (d0, q0, r0, m0, 'campus/g10/sensor1/temperature', ... (111 bytes))
+2027-01-01T09:54:42: Received PUBLISH from sensor2-c1865f4d (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (110 bytes))
+2027-01-01T09:54:42: Sending PUBLISH to collector-001b499f (d0, q0, r0, m0, 'campus/g10/sensor2/temperature', ... (110 bytes))
