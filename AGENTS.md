@@ -1,4 +1,4 @@
-# Akıllı Kampüs Ağı — Grup 10
+# Akıllı Kampüs Ağı - Grup 10
 
 Her aşamanın sonunda bu dosyadaki ağ şemasını, tamamlanan işleri ve
 kanıt bağlantılarını güncelleyin. Sonraki aşamaları etkileyen sorunları ve
@@ -6,9 +6,10 @@ kanıt bağlantılarını güncelleyin. Sonraki aşamaları etkileyen sorunları
 
 ## Mevcut durum
 
-Görev 1–8 tamamlandı. Görev 9–10 kapsamında ortak rapor (`rapor.pdf`), video ve
-teslim paketi kaldı. Dokuz servis tanımlı ve tüm üç ağ kullanımda. Şemadaki ağ
-geçitleri varsayılan kuruluma aittir.
+Görev 1-9 tamamlandı. Görev 10 kapsamında [ortak rapor](rapor.pdf) ve katkı dökümü
+hazır. Video bağlantısı, son ZIP ve canlı savunma bekliyor. Dokuz servis ve üç ağ
+etkin. Şemadaki ağ geçitleri varsayılan kuruluma aittir. Düzenlenebilir çizim
+[Draw.io dosyasındadır](docs/rapor/topoloji.drawio).
 
 ```mermaid
 flowchart LR
@@ -92,114 +93,53 @@ flowchart LR
   yeniden çalıştırmak yeterli oldu.
 - **Yük dağıtımını sınarken** `./scripts/check.sh` ile aynı anda portala başka
   istek göndermeyin. Ek istekler beklenen sırayı değiştirir. Betik ayrıca
-  [Caddy erişim kayıtlarında](evidence/20261226T231002Z-9SIwn7/proxy.log)
+  [Caddy erişim kayıtlarında](evidence/20270102T131249Z-yQ3SVL/check.log)
   her iki istemci için HTTP 200 yanıtı arar.
 - **Paket yakalamak için** ana makinede TShark kurulu olmalı.
   `./scripts/capture.sh` paketleri `client1` içinde tcpdump ile yakalar,
   ardından ana makinede TShark ile inceler.
 
-## Görev 1–4 için kanıtlar
+## 2 Ocak 2027 deneyleri ve kabul kanıtları
 
-[Test kaydı](evidence/20261226T230019Z-bcrk44/check.log) sürümleri, ağ
-üyeliklerini, IP adreslerini, yönlendirme tablolarını ve HTTPS sonuçlarını
-içerir. Her iki istemci de sertifikayı doğruladı. Proxy iki sunucuya da
-erişirken istemcilerden TCP 8080'e yapılan dört bağlantı denemesi zaman aşımına uğradı.
+Temiz kurulum, HTTP, MQTT ve kesinti deneyleri aynı Arch Linux makinesinde
+(çekirdek 7.3.8-arch1-1, Docker Engine 29.10.1, Compose 5.8.1) yürütüldü.
+Mevcut Docker ağlarıyla çakışmayı önlemek için geçici projede
+`10.78.10.0/24`, `10.78.20.0/24` ve `10.78.30.0/24` kullanıldı.
+Teslimde bu koşunun dosyaları esas alınır.
 
-| Kayıt | Paketler | Gözlem |
-|---|---|---|
-| [DNS](evidence/20261226T225958Z-UT2nwz/dns.pcap) | 1–2 | İstemci 127.0.0.11'e `portal.g10.test` adresini sordu. Yanıttaki 10.77.10.4, proxy'nin `users` ağındaki adresiyle eşleşti. |
-| [HTTPS](evidence/20261226T225958Z-UT2nwz/https.pcap) | 1–2 | İstemci ARP ile 10.77.10.4'ün MAC adresini sordu, proxy yanıt verdi. |
-| HTTPS | 3–5 | TCP bağlantısı 37816 ve 443 numaralı portlar arasında SYN, SYN-ACK ve ACK ile kuruldu. |
-| HTTPS | 6 ve 8 | ClientHello ile `portal.g10.test` adı iletildi. Sunucu ServerHello ile TLS 1.3'ü seçti. |
-
-Docker'ın yerleşik DNS hizmeti aynı ağdaki takma adları çözer. Bu işlem
-sırasında DHCP ile IP adresi dağıtılmaz. Ayrı bir yetkili DNS sunucusu kurulmadı.
-
-## Görev 5 (Aşama 2) için kanıtlar
-
-WSL2 Ubuntu 22.04.5 LTS üzerinde Docker Engine 29.10.2 ve Docker Compose
-v5.8.1 ile tüm 9 servis ayaktayken hem Aşama 1 regresyon testi
-([check.log](evidence/20261230T162713Z-rGYOhQ/check.log)) hem Aşama 2
-MQTT/yalıtım/veri toplama testi
-([check-mqtt.log](evidence/20261230T162841Z-WqWlvj/check-mqtt.log))
-başarıyla geçti. Ayrıca `./scripts/down.sh --clean` ve `./scripts/up.sh` ile
-temiz kurulum döngüsü doğrulandı.
-
-- **TLS ve sunucu adı doğrulaması:** `sensor1` ve `collector`, `broker:8883`
-  üzerinde `TLSv1.3` (`TLS_AES_256_GCM_SHA384`) ile `SAN=DNS:broker`
-  sertifikasını doğruladı; IP adresiyle bağlantı `IP address mismatch`,
-  yerel CA olmadan bağlantı ise `self-signed certificate in certificate chain`
-  hatasıyla reddedildi. Şifresiz TCP 1883 kapalı (`Connection refused`).
-- **Kimlik doğrulama ve ACL ([broker-acl.log](evidence/20261230T162841Z-WqWlvj/broker-acl.log)):**
-  Anonim erişim ve yanlış parola `CONNACK (0, 135)` (`Not authorized`) ile
-  reddedildi. `sensor1 -> sensor2` konusu, `sensor2 -> sensor1` konusu ve
-  `collector -> sensor1` konusu yetkisiz yayınları MQTT 5.0 `PUBACK Not authorized`
-  ile reddedildi; alıcıya `0` yetkisiz mesaj ulaştı ve broker günlüğünde 3
-  adet `Denied PUBLISH` kaydı doğrulandı.
-- **Ağ yalıtımı (ACL'den ayrı):** `app1` ve `app2` ayaktayken `sensor1` ve
-  `sensor2`'den arka uç IP:8080 adreslerine yapılan 4 bağlantı denemesi ve
-  `client1`'den `broker` IP:8883 adreslerine yapılan 2 bağlantı denemesi
-  zaman aşımına uğradı.
-- **60 saniyelik veri toplama ([stage2_baseline_20261230T163008Z.csv](results/raw/stage2_baseline_20261230T163008Z.csv)):**
-  `60,04` saniyede toplam `122` benzersiz mesaj (`61` `sensor1`, `61` `sensor2`,
-  `0` yinelenen) kaydedildi (`sensor1` ortalama `24,52 °C`, `sensor2` ortalama
-  `15,89 °C`, medyan gecikme `~2,7 ms`). İlgili broker kayıtları
-  [broker-collection.log](evidence/20261230T162841Z-WqWlvj/broker-collection.log)
-  dosyasındadır.
-
-## Aşama 3 (Görev 6 HTTP ve Görev 7) için kanıtlar
-
-VirtualBox üzerinde Ubuntu 26.04.1 LTS ve Docker Engine 29.1.3 ile yapıldı.
-Değişikliklerden sonra `check.sh` ve `check-mqtt.sh` testleri geçti. Profil
-betiği `scripts/netem.sh`, deney `scripts/run-http.sh`, analiz
-`scripts/analyze_http.py` ile çalışır. Bağlantı her tekrarda yeniden
-kullanıldı; yalnızca hata veya kapanma sonrasında yenilendi.
-
-- Ham veri (3 profil × 3 tekrar × 100 ölçüm): [results/raw/http_20261231T105054Z](results/raw/http_20261231T105054Z/)
-- Özet tablolar ve grafikler: [results/figures/http_20261231T105054Z](results/figures/http_20261231T105054Z/)
-- Ping ve `tc qdisc` kayıtları: [evidence/http_20261231T105054Z](evidence/http_20261231T105054Z/)
-
-| Profil | p95 ortalaması (ms) | p95 en küçük–en büyük (ms) | Başarılı istek |
-|---|---|---|---|
-| P0 | 20,50 | 7,95–43,91 | 300/300 |
-| P1 | 62,09 | 60,77–63,31 | 299/300 |
-| P2 | 66,95 | 62,92–74,83 | 300/300 |
-
-P1'de p95'in P0'a göre artacağı hipotezi desteklendi. P1'in ikinci tekrarında
-bir istek zaman aşımına uğradı. Proxy kayıtlarında karşılık gelen yavaş veya
-hatalı istek görülmedi; neden belirlenemedi ve ölçüm veride tutuldu. P0'ın
-üçüncü tekrarındaki yüksek p95 değerinin nedeni de belirlenmedi.
-
-## Aşama 4 (Görev 6 MQTT, Görev 8 ve son testler) için kanıtlar
-
-Docker Desktop'ın Linux sanal makinesinde (çekirdek 6.10.14-linuxkit, arm64)
-Docker Engine 28.0.4 ile yapıldı; betikler Ubuntu 24.04 konteynerinden
-çalıştırıldı. Ayrıntılı tablolar ve yorumlar
-[rapor bölümündedir](docs/rapor-asama4.md).
-
-- MQTT: [ham veri](results/raw/mqtt_20270101T091151Z/),
-  [özet ve grafikler](results/figures/mqtt_20270101T091151Z/),
-  [`qdisc`, ping ve koşu günlükleri](evidence/mqtt_20270101T091151Z/)
-- Kesinti: [ham veri ve olaylar](results/raw/failover_20270101T090706Z/),
-  [özet ve grafik](results/figures/failover_20270101T090706Z/),
-  [Caddy günlükleri](evidence/failover_20270101T090706Z/)
-- [Temiz kurulum](evidence/20270101T090649Z-clean-install/clean-install.log)
-  deneylerden önce, [check.log](evidence/20270101T095430Z-i468Xs/check.log) ve
-  [check-mqtt.log](evidence/20270101T095430Z-IXYP5A/check-mqtt.log) deneylerden
-  sonra alındı. Son durumda `client1`, `sensor1` ve `sensor2` üzerinde `netem`
-  kuralı kalmadı.
-
-18 MQTT koşusunda 4320 mesajın tamamı ulaştı, yinelenen mesaj görülmedi. P2'de
-QoS 1 teslim oranı QoS 0 ile eşit (%100) çıktı; hipotezle çelişmiyor, ancak
-QoS 1'in üstünlüğünü göstermiyor. Kesinti deneyinde iki tekrarda birer istek
-502 aldı ve toparlanma 1517 ve 1712 ms sürdü. Bir tekrarda ölçüm
-çözünürlüğünde kesinti gözlenmedi.
+- [Sürümler ve Compose denetimi](evidence/20270102T122058Z-final-acceptance/versions.log),
+  [temiz kurulum](evidence/20270102T122058Z-final-acceptance/install.log),
+  [koşu zamanları](evidence/20270102T122058Z-final-acceptance/timeline.log) ve
+  [kapatma](evidence/20270102T122058Z-final-acceptance/teardown.log).
+- [Web kabulünde](evidence/20270102T131249Z-yQ3SVL/check.log) iki istemcide sertifika
+  doğrulandı ve iki uygulama HTTP 200 döndürdü. Yasak IP:8080 denemelerinde
+  hedefler çalışıyordu. [DNS kaydında](evidence/20270102T122108Z-pTXeSh/dns.pcap) 1-2.
+  paketler yerleşik çözümleyicinin `10.78.10.4` yanıtını içerir.
+  [HTTPS kaydında](evidence/20270102T122108Z-pTXeSh/https.pcap) 1-2. paketler ARP,
+  3-5. paketler TCP el sıkışması, 6 ve 8. paketler ClientHello ve ServerHello'dur.
+- [MQTT kabulünde](evidence/20270102T131304Z-ZlwP93/check-mqtt.log) TLS zinciri ve sunucu adı
+  testi geçti. Yanlış parola, anonim bağlantı ve üç yetkisiz yayın reddedildi.
+  [Kabul ölçümü](results/raw/stage2_baseline_20270102T131323Z.csv) 60,00 s içinde
+  122 benzersiz mesaj ve 0 yinelenen kayıt içeriyor.
+- HTTP [ham veri](results/raw/http_20270102T122112Z/), [özet ve grafikler](results/figures/http_20270102T122112Z/)
+  ve [ağ profili kanıtları](evidence/http_20270102T122112Z/). 900/900 istek başarılı.
+  P0, P1 ve P2 için p95 ortalamaları sırasıyla 1,655, 52,019 ve 52,400 ms.
+- MQTT [ham veri](results/raw/mqtt_20270102T122559Z/), [özet ve grafikler](results/figures/mqtt_20270102T122559Z/)
+  ve [ağ profili kanıtları](evidence/mqtt_20270102T122559Z/). 4320 mesaj üretildi,
+  4320 benzersiz mesaj alındı ve 0 yinelenen kayıt görüldü.
+- Kesinti [ham veri ve olaylar](results/raw/failover_20270102T130809Z/),
+  [özet ve grafik](results/figures/failover_20270102T130809Z/) ve [Caddy günlükleri](evidence/failover_20270102T130809Z/).
+  `app1` kapalıyken 88 başarılı yanıtı `app2` verdi. Üç tekrarın
+  tamamında `app1` döndü.
+- [Son profil kontrolünde](evidence/20270102T122058Z-final-acceptance/qdisc-final.log) üç deney
+  arayüzünde de `noqueue` kaydı var. [Proje denetimi](docs/proje-denetimi.md)
+  her görevin kanıtını listeler.
 
 ## Deney planı
 
 Aşağıdaki sayılar deney planına aittir; ölçümler yukarıdadır.
 
-### Aşama 3 — Ağ profilleri ve HTTP (Görev 6–7)
+### Aşama 3 - Ağ profilleri ve HTTP (Görev 6-7)
 
 | Profil | Ek çıkış gecikmesi | Paket kaybı |
 |---|---|---|
@@ -221,7 +161,7 @@ Aşağıdaki sayılar deney planına aittir; ölçümler yukarıdadır.
   HTTP sürümünü, durum kodunu, yanıt süresini, başarıyı, zaman aşımını ve
   yanıt veren uygulamayı kaydedin.
 
-### Aşama 4 — MQTT deneyleri, kesinti ve teslim (Görev 6–8 ve 10)
+### Aşama 4 - MQTT deneyleri, kesinti ve teslim (Görev 6-8 ve 10)
 
 - Üç profil, iki QoS düzeyi (0 ve 1) ve üç tekrarla 18 deney yapın. Her
   deneyde iki sensör de saniyede bir mesaj üreterek 120'şer mesaj göndersin.
@@ -255,7 +195,7 @@ olacağı yönünde. Sonuçlar beklentiyi karşılamazsa nedenlerini tartışın
   sayın. Aynı makinedeki alım ve gönderim zamanlarının farkını kullanın.
 - Her tekrarda gecikmenin ortalamasını, medyanını, p95 değerini ve uç
   değerlerini verin. p95 yöntemini belirtin. Ardından üç tekrarın sonuçlarını
-  ortalama ve en küçük–en büyük değerlerle özetleyin.
+  ortalama ve en küçük-en büyük değerlerle özetleyin.
 - HTTP p95 ve başarı oranı, MQTT QoS karşılaştırması ve kesinti sırasındaki
   saniyelik HTTP başarı grafiklerini ham kayıtlardan yeniden üretin.
 
@@ -268,8 +208,8 @@ olacağı yönünde. Sonuçlar beklentiyi karşılamazsa nedenlerini tartışın
   ölçümleri, karşılaştığınız sorunları ve çözümleri saklayın.
 - Son teslimden önce temiz kurulumu, ağ üyeliklerini, erişim kurallarını,
   profil temizliğini ve grafiklerin yeniden üretilebildiğini doğrulayın.
-  `BA_2026_2027_10.zip` paketine 10–15 sayfalık `rapor.pdf` dosyasını ve
-  8–10 dakikalık video bağlantısını ekleyin. İmajları ve sanal makine
+  `BA_2026_2027_10.zip` paketine 10-15 sayfalık `rapor.pdf` dosyasını ve
+  8-10 dakikalık video bağlantısını ekleyin. İmajları ve sanal makine
   disklerini pakete koymayın.
 
 ## Çalışma kuralları
@@ -290,7 +230,8 @@ olacağı yönünde. Sonuçlar beklentiyi karşılamazsa nedenlerini tartışın
   belgeler için yapay zekâdan yararlanıldı. Üçüncü aşamada `netem` ve HTTP
   deney betikleri, analiz betiği ve belgeler için yapay zekâdan yararlanıldı.
   Dördüncü aşamada MQTT ve kesinti deneyi betikleri, analiz betikleri, deney
-  koşuları ve belgeler için yapay zekâdan yararlanıldı.
+  koşuları ve belgeler için yapay zekâdan yararlanıldı. Son temiz kabul, tekrar
+  deneyleri, grafik düzenlemesi ve ortak rapor için de yapay zekâ desteği kullanıldı.
 
 ## Commit düzeni
 

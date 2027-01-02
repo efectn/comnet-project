@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="campus-network" name="Kampüs ağı">
+    <mxGraphModel grid="0" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="users" value="&lt;b&gt;users&lt;/b&gt; - 10.77.10.0/24 - ağ geçidi 10.77.10.1" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingTop=9;spacingLeft=13;fontFamily=Helvetica;fontSize=15;fontColor=#172338;strokeWidth=1.5;fillColor=#EAF3FB;strokeColor=#6A94BA;" vertex="1" parent="1">
+          <mxGeometry x="8" y="8" width="352" height="176" as="geometry" />
+        </mxCell>
+        <mxCell id="devices" value="&lt;b&gt;devices&lt;/b&gt; - 10.77.20.0/24 - ağ geçidi 10.77.20.1" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingTop=9;spacingLeft=13;fontFamily=Helvetica;fontSize=15;fontColor=#172338;strokeWidth=1.5;fillColor=#EDF6EF;strokeColor=#6B9875;" vertex="1" parent="1">
+          <mxGeometry x="376" y="8" width="352" height="176" as="geometry" />
+        </mxCell>
+        <mxCell id="backend" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingTop=9;spacingLeft=13;fontFamily=Helvetica;fontSize=15;fontColor=#172338;strokeWidth=1.5;fillColor=#F0EEF8;strokeColor=#8B82B5;spacingTop=43;" vertex="1" parent="1">
+          <mxGeometry x="8" y="154" width="720" height="233" as="geometry" />
+        </mxCell>
+        <mxCell id="client1" value="client1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontFamily=Helvetica;fontSize=14;fontColor=#172338;strokeWidth=1.4;strokeColor=#6A94BA;" vertex="1" parent="1">
+          <mxGeometry x="39" y="60" width="115" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="client2" value="client2" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontFamily=Helvetica;fontSize=14;fontColor=#172338;strokeWidth=1.4;strokeColor=#6A94BA;" vertex="1" parent="1">
+          <mxGeometry x="214" y="60" width="115" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="sensor1" value="sensor1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontFamily=Helvetica;fontSize=14;fontColor=#172338;strokeWidth=1.4;strokeColor=#6B9875;" vertex="1" parent="1">
+          <mxGeometry x="407" y="60" width="115" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="sensor2" value="sensor2" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontFamily=Helvetica;fontSize=14;fontColor=#172338;strokeWidth=1.4;strokeColor=#6B9875;" vertex="1" parent="1">
+          <mxGeometry x="582" y="60" width="115" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="proxy" value="&lt;b&gt;proxy&lt;/b&gt; - Caddy&lt;br&gt;&lt;span style=&quot;font-size:11px&quot;&gt;portal.g10.test&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontFamily=Helvetica;fontSize=14;fontColor=#172338;strokeWidth=1.4;strokeColor=#526C94;" vertex="1" parent="1">
+          <mxGeometry x="110" y="134" width="147" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="broker" value="&lt;b&gt;broker&lt;/b&gt; - Mosquitto" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontFamily=Helvetica;fontSize=14;fontColor=#172338;strokeWidth=1.4;strokeColor=#527A5E;" vertex="1" parent="1">
+          <mxGeometry x="474" y="134" width="156" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="app1" value="app1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontFamily=Helvetica;fontSize=14;fontColor=#172338;strokeWidth=1.4;strokeColor=#8B82B5;" vertex="1" parent="1">
+          <mxGeometry x="36" y="273" width="120" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="app2" value="app2" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontFamily=Helvetica;fontSize=14;fontColor=#172338;strokeWidth=1.4;strokeColor=#8B82B5;" vertex="1" parent="1">
+          <mxGeometry x="211" y="273" width="120" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="collector" value="collector" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;fontFamily=Helvetica;fontSize=14;fontColor=#172338;strokeWidth=1.4;strokeColor=#8B82B5;" vertex="1" parent="1">
+          <mxGeometry x="476" y="273" width="152" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="Ana makineye port yayımlanmaz. Proxy ve broker IP paketlerini yönlendirmez." style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontColor=#26364B;" vertex="1" parent="1">
+          <mxGeometry x="19" y="349" width="698" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="edge0" value="HTTPS - 443" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;fontColor=#172338;labelBackgroundColor=#EAF3FB;strokeColor=#39688F;exitX=0.5;exitY=1;entryX=0.12;entryY=0;" edge="1" source="client1" target="proxy" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge1" value="HTTPS - 443" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;fontColor=#172338;labelBackgroundColor=#EAF3FB;strokeColor=#39688F;exitX=0.5;exitY=1;entryX=0.88;entryY=0;" edge="1" source="client2" target="proxy" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge2" value="MQTT TLS - 8883" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;fontColor=#172338;labelBackgroundColor=#EDF6EF;strokeColor=#467452;exitX=0.5;exitY=1;entryX=0.11;entryY=0;" edge="1" source="sensor1" target="broker" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge3" value="MQTT TLS - 8883" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;fontColor=#172338;labelBackgroundColor=#EDF6EF;strokeColor=#467452;exitX=0.5;exitY=1;entryX=0.89;entryY=0;" edge="1" source="sensor2" target="broker" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge4" value="HTTP - 8080" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;fontColor=#172338;labelBackgroundColor=#F0EEF8;strokeColor=#685E95;exitX=0.22;exitY=1;entryX=0.5;entryY=0;" edge="1" source="proxy" target="app1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge5" value="HTTP - 8080" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;fontColor=#172338;labelBackgroundColor=#F0EEF8;strokeColor=#685E95;exitX=0.78;exitY=1;entryX=0.5;entryY=0;" edge="1" source="proxy" target="app2" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge6" value="MQTT TLS - 8883" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1.5;fontSize=11;fontFamily=Helvetica;fontColor=#172338;labelBackgroundColor=#F0EEF8;strokeColor=#467452;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="broker" target="collector" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="backend-title" value="&lt;b&gt;backend&lt;/b&gt; - 10.77.30.0/24 - ağ geçidi 10.77.30.1 - &lt;b&gt;internal: true&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=15;fontColor=#172338;" vertex="1" parent="1">
+          <mxGeometry x="22" y="320" width="690" height="25" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

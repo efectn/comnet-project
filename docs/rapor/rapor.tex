@@ -1,0 +1,388 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[left=4cm,right=2cm,top=3cm,bottom=3cm,headsep=12mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{DejaVu Sans Mono}[Scale=0.79]
+\usepackage{babel}
+\babelprovide[import,main]{turkish}
+\addto\captionsturkish{\renewcommand{\contentsname}{İÇİNDEKİLER}}
+\usepackage{setspace,graphicx,booktabs,tabularx,caption,fancyhdr,fancyvrb,placeins,titlesec,xurl,indentfirst}
+\usepackage{hyperref}
+\def\UrlBreaks{\do\/\do\-\do\_}
+\hypersetup{hidelinks,hypertexnames=false,pdftitle={Akıllı Kampüs Ağı},pdfauthor={Bilgisayar Ağları Grup 10}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\headheight}{14.5pt}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{0pt}
+\setlength{\intextsep}{7pt}
+\setlength{\emergencystretch}{3em}
+\titlespacing*{\section}{0pt}{2ex}{1.1ex}
+\titlespacing*{\subsection}{0pt}{1.8ex}{0.6ex}
+\raggedbottom
+\onehalfspacing
+\captionsetup{font={footnotesize,singlespacing},labelsep=period,skip=6pt}
+\captionsetup[table]{name=Çizelge,justification=raggedright,singlelinecheck=false,position=top}
+\renewcommand{\thefigure}{\thesection.\arabic{figure}}
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\graphicspath{{docs/rapor/}{results/figures/http_20270102T122112Z/}{results/figures/mqtt_20270102T122559Z/}{results/figures/failover_20270102T130809Z/}}
+\newcommand{\id}[1]{\texttt{#1}}
+\newcommand{\runpath}[1]{\path{#1}}
+\newcommand{\sectionpage}[1]{\clearpage\section{#1}}
+\newcommand{\chart}[4][.84]{\begin{figure}[!htb]\centering\includegraphics[width=#1\linewidth]{#2}\caption{#3}\label{#4}\end{figure}}
+\NewDocumentEnvironment{reporttable}{mmm+b}{\par\smallskip\noindent\begin{minipage}{\linewidth}\singlespacing\footnotesize\captionsetup{type=table}\captionof{table}{#1}\label{#2}\begin{tabularx}{\linewidth}{#3}\toprule #4 \bottomrule\end{tabularx}\end{minipage}\par\smallskip}{}
+\newcommand{\src}[1]{\textsuperscript{\,[\ref{#1}]}}
+\DefineVerbatimEnvironment{terminal}{Verbatim}{fontsize=\footnotesize,xleftmargin=1em,frame=leftline}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{4mm}
+% Amblem: https://uludag.edu.tr/konu/logolar-6072
+\includegraphics[width=38mm]{buu-logo.png}\par
+\medskip
+{\Large\bfseries Bilgisayar Ağları Projesi\par}
+\medskip
+2026-2027 Güz Dönemi\par
+\vspace{32mm}
+{\Huge\bfseries Akıllı Kampüs Ağı\par}
+\vspace{5mm}
+{\large Sera sıcaklığı izleme ve portal sürekliliği\par}
+\vfill
+{\Large\bfseries Grup 10\par}
+\vspace{8mm}
+\begin{tabular}{@{}l@{\hspace{1.4em}}l@{}}
+Harun Dönder & 032390018 \\
+Muhammed Efe Çetin & 032390032 \\
+Arda Berat Kosor & 032390048 \\
+Arda İnanç & 032390080 \\
+\end{tabular}
+\vspace{9mm}
+\end{center}
+\end{titlepage}
+\pagenumbering{roman}
+\setcounter{page}{2}
+\section*{ÖZET}
+\addcontentsline{toc}{section}{Özet}
+Kampüs portalı ve sera sıcaklığı izleme sistemi, aynı Linux makinesinde dokuz Docker Compose servisiyle kuruldu. Üç ayrı ağ, web istemcilerini, sensörleri ve backend servislerini birbirinden ayırdı. Caddy, HTTPS isteklerini iki Python uygulaması arasında dağıttı. Sera içi ve dışı için sentetik sıcaklık verisi üreten iki sensör, ölçümlerini MQTT 5.0 ve TLS üzerinden Mosquitto'ya gönderdi. Her sensör yalnızca kendi MQTT konusuna yazabildi. Collector iki konuyu okuyup ölçümleri CSV dosyasına kaydetti. Erişim testlerinde istemci ve sensörlerin backend uygulamalarına doğrudan bağlanamadığı doğrulandı.
+
+HTTP benchmark'ında 900 isteğin tamamı başarılı oldu. Çıkışa 50 ms gecikme eklendiğinde ortalama p95 yanıt süresi 1,655 ms'den 52,019 ms'ye çıktı. MQTT deneyinde 4320 mesajın tamamı collector'a ulaştı. Yüzde 1 paket kaybı uygulanan P2 profilinde de QoS 0 ve QoS 1 aynı teslim oranını verdi. Gecikme ölçümleri, P2'de bazı mesajların diğer profillere göre daha geç ulaştığını gösterdi.
+
+Kesinti deneyinde \id{app1} durdurulduğunda başarılı yanıtların tamamını \id{app2} verdi. Üç tekrarda yalnızca iki istek zaman aşımına uğradı. Bu iki tekrarda toparlanma 1811 ve 2840 ms sürdü. İlk tekrarda ölçüm çözünürlüğünde kesinti gözlenmedi.
+\clearpage
+{\small\singlespacing\tableofcontents}
+\clearpage
+\pagenumbering{arabic}
+
+\section{Problem ve iki hipotez}
+\subsection{Kampüs senaryosu}
+Kampüs portalına kullanıcı ağından erişilirken sera sensörleri kendi ağlarından sıcaklık verisi gönderir. İstemci ve cihaz ağlarından backend servislerine doğrudan erişim engellenmelidir. Sensörlerden biri diğerinin ölçüm konusuna yazabilirse collector yanlış bir kaynağa ait değeri depolayabilir. Bu nedenle ağ üyeliği, TLS doğrulaması ve MQTT konu izinleri ayrı testlerle kontrol edildi.
+
+Sera içinde sıcaklığın daha kararlı, dışarıda ise ortalama sıcaklığın daha düşük ve dalgalanmanın daha geniş olacağı varsayıldı. Python sensörü, sıra numarasına bağlı sinüs bileşenine normal dağılımlı gürültü ekler. Üretilen değer alt ve üst sınır arasında tutulur, iki ondalık haneye yuvarlanır. Çizelge~\ref{tab:sensors} modelin varsayılan parametrelerini gösterir. Model, fiziksel sıcaklık ölçümü olmadan farklı iki veri akışı üretmek için kullanıldı.
+
+\begin{reporttable}{Sentetik sıcaklık modelinin varsayılanları}{tab:sensors}{@{}lrrrrr@{}}
+Sensör & Ortalama (°C) & Standart sapma (°C) & Genlik (°C) & Periyot (örnek) & Sınır (°C) \\ \midrule
+Sera içi & 24,0 & 0,6 & 0,8 & 120 & [18, 32] \\
+Sera dışı & 14,5 & 2,2 & 1,5 & 180 & [−5, 35] \\
+\end{reporttable}
+
+\subsection{Deney öncesi beklentiler}
+\textbf{H1.} Çıkışa 50 ms gecikme eklenen P1 profilinde HTTP yanıt süresinin p95 değeri, P0 profilindeki p95 değerinden yüksek olur. Değerlendirmede her profildeki üç tekrarın p95 ortalaması ve en küçük-en büyük aralığı kullanıldı.
+
+\textbf{H2.} P2 profilinde MQTT QoS 1'in benzersiz teslim oranı en az QoS 0 düzeyinde olur. Eşit oran hipotezi karşılar. QoS 1'in daha yüksek teslim sağladığını söylemek için oranlar arasında fark gözlenmesi gerekir.
+
+İki beklenti de deney sonuçları depoya eklenmeden önce proje notlarına yazıldı. Kesinti deneyi ise ayrı bir soruyu ele aldı. Caddy'nin uygulama örneğini sağlık kontrolüyle devreden çıkarmasının isteklere etkisi, saniyelik bir istek dizisi boyunca ölçüldü.
+
+\sectionpage{Topoloji, IP planı ve erişim matrisi}
+Dokuz servis, Şekil~\ref{fig:topo}'daki üç Docker köprü ağına dağılır. Caddy ve Mosquitto ikişer ağa bağlanır. Her iki serviste de IPv4 paket yönlendirmesi kapalıdır. \id{backend} ağı \id{internal: true} ayarıyla tanımlanır.\src{ref:docker}
+
+\chart[.88]{topoloji.pdf}{Konteyner ağları ve uygulama trafiği}{fig:topo}
+\FloatBarrier
+
+Kabul testinde mevcut Docker ağlarıyla çakışmayı önlemek için 10.78 ile başlayan alt ağlar kullanıldı. Şekil~\ref{fig:topo} varsayılan adres planını, Çizelge~\ref{tab:ip} ise testte kullanılan adresleri gösterir. \id{users} ve \id{devices} ağlarının her birinin kendi ağ geçidi vardır. Yalnızca \id{backend}'e bağlı üç servisin rota tablosunda kendi alt ağı bulunur.
+
+\begin{reporttable}{Kabul testinde gözlenen adresler}{tab:ip}{@{}l l X@{}}
+Ağ & Alt ağ ve ağ geçidi & Konteyner adresleri (son oktet) \\ \midrule
+\id{users} & 10.78.10.0/24, 10.78.10.1 & client1 .3, client2 .2, proxy .4 \\
+\id{devices} & 10.78.20.0/24, 10.78.20.1 & broker .2, sensor1 .4, sensor2 .3 \\
+\id{backend} & 10.78.30.0/24, 10.78.30.1 & app1 .4, app2 .2, broker .3, collector .5, proxy .6 \\
+\end{reporttable}
+
+Erişim testleri hedef servisler çalışırken yapıldı. Çizelge~\ref{tab:access} ağ ve konu izinlerinin test sonuçlarını özetler.
+
+\begin{reporttable}{Erişim kuralları ve test sonuçları}{tab:access}{@{}p{6.05cm}X@{}}
+Akış & Kural ve doğrulama \\ \midrule
+İstemciler → proxy, TCP 443 & Yerel CA ile HTTPS 200. \\
+Proxy → app1 ve app2, TCP 8080 & İki uygulamanın sağlık yanıtı HTTP 200. \\
+İstemci ve sensör → app IP'si, TCP 8080 & Sekiz denemede zaman aşımı. \\
+client1 → broker IP'leri, TCP 8883 & İki denemede zaman aşımı. \\
+Sensörler → broker, TCP 8883 & TLS ve ayrı hesaplarla izinli yayın. \\
+Sensör → diğer sensörün konusu & Yayın reddi ve sıfır teslim. \\
+collector → broker, TCP 8883 & İki konuya okuma, yazma reddi. \\
+\end{reporttable}
+
+\sectionpage{Kurulum ve sürümler}
+\subsection{Temiz kurulum}
+Docker Engine, Compose, Bash ve OpenSSL bulunan bir Linux ortamı kullanılır. Paket kayıtlarını yeniden incelemek için TShark, grafikleri üretmek için Python ve Matplotlib gerekir. İlk kurulum sırasında taban imajlarını ve bağımlılıkları indirmek için internet erişimi gerekebilir. VPN veya Docker ağlarıyla çakışma olursa üç alt ağ \id{.env} üzerinden değiştirilebilir.
+
+\begin{terminal}
+cp .env.example .env
+./scripts/up.sh
+docker compose ps
+./scripts/check.sh
+./scripts/check-mqtt.sh
+./scripts/capture.sh
+\end{terminal}
+
+\id{up.sh} test hesapları ve sertifikaları yerelde hazırlar. Compose yapılandırmasını denetler ve servislerin açılmasını bekler. İki web istemcisine Caddy'nin yalnız kök CA sertifikası eklenir. Sensör ve collector Mosquitto için hazırlanan ayrı CA sertifikasını kullanır. Kurulum dosyasında ana makineye port eşlemesi yoktur. \id{down.sh} konteynerleri ve ağları kaldırır. \id{down.sh --clean} ayrıca Caddy veri birimini ve üretilen MQTT dosyalarını kaldırır. Ölçüm kayıtları proje dizininde kalır.
+
+\subsection{Ölçüm ortamı}
+Kurulum, deneyler ve kabul testleri aynı Arch Linux makinesinde yürütüldü. Konteynerler aynı sistem saatini kullandı. Çizelge~\ref{tab:versions} temel bileşenlerin sürümlerini gösterir.
+
+\begin{reporttable}{Deney ortamındaki temel bileşenler}{tab:versions}{@{}p{5cm}X@{}}
+Bileşen & Sürüm \\ \midrule
+İşletim sistemi & Arch Linux (kernel sürümü 7.3.8-arch1-1, \id{x86\_64}) \\
+Docker Engine ve Compose & 29.10.1 ve 5.8.1 \\
+Servisler & Caddy 2.10.2, Mosquitto 2.0.22, Python 3.13.9, Paho MQTT 2.1.0 \\
+\end{reporttable}
+
+Taban imajlarının sürümleri etiketle sabitlendi. Temiz kurulumda dokuz servis açıldı. Tam sürüm çıktısı ve test logları Ek~\ref{app:evidence} bölümünde verilmiştir.
+
+\sectionpage{DNS, TCP ve TLS paket incelemesi}
+\subsection{Docker DNS ile portalı bulma}
+\id{users} ağında \id{portal.g10.test}, Caddy'yi çalıştıran \id{proxy} servisinin takma adıdır. \id{client1}, \id{dig} ile bu adı Docker'ın 127.0.0.11 adresindeki yerleşik DNS çözümleyicisine sordu. \id{dns.pcap} dosyasında ilk paket A kaydı sorgusunu, ikinci paket \id{10.78.10.4} yanıtını içerir. Yanıttaki adres, ağ inceleme çıktısındaki proxy adresiyle eşleşti. Docker IP adreslerini ağ kurulurken atar ve yerleşik DNS bu adresleri servis adlarıyla eşleştirir. Bu kurulumda DHCP ya da ayrı bir yetkili DNS sunucusu kullanılmadı.\src{ref:docker}
+
+\begin{terminal}
+1  127.0.0.1  -> 127.0.0.11  A portal.g10.test
+2  127.0.0.11 -> 127.0.0.1   A 10.78.10.4
+\end{terminal}
+
+\subsection{HTTPS bağlantısının kurulması}
+Çizelge~\ref{tab:pcap}, \id{https.pcap} kaydını ARP çözümünden TLS 1.3 seçimine kadar izler. Yakalamada \id{client1} adresi \id{10.78.10.3}, proxy adresi ise \id{10.78.10.4} idi.
+
+\begin{reporttable}{HTTPS yakalamasındaki paketlerin işlevleri}{tab:pcap}{@{}p{1.6cm}p{2.3cm}X@{}}
+Paket & Protokol & Gözlem \\ \midrule
+1-2 & ARP & İstemci 10.78.10.4 adresi için MAC sorgusu yaptı. Proxy yanıt verdi. \\
+3 & TCP SYN & İstemci 47030 numaralı geçici porttan proxy'nin 443 numaralı portuna bağlantı açtı. \\
+4-5 & TCP & Proxy SYN-ACK gönderdi. İstemcinin ACK paketi üçlü el sıkışmayı tamamladı. \\
+6 & ClientHello & İstemci SNI alanında \id{portal.g10.test} adını bildirdi. Sunulan sürümler arasında TLS 1.3 vardı. \\
+7-8 & TCP, TLS & Proxy önce TCP ACK gönderdi, ardından ServerHello ile TLS 1.3'ü seçti. \\
+\end{reporttable}
+
+TLS 1.3'te sunucu sertifikasının yer aldığı el sıkışma bölümü ServerHello'dan sonra şifrelenir. Sertifikanın doğrulandığının kanıtı istemcideki \id{curl} çıktısıdır. Son kabulde istemci adı eşleşti ve \id{SSL certificate verify ok} kaydı görüldü. Caddy, istemciye bakan HTTPS oturumunu sonlandırdı. \id{backend} ağındaki \id{app1:8080} ve \id{app2:8080} bağlantıları şifresiz HTTP kullandı. İstemcilerden yapılan isteklerde iki örneğin kimliği ve HTTP 200 sonucunu veren \id{/health} yolu doğrulandı.\src{ref:tls}\src{ref:caddy}
+
+\sectionpage{MQTT yetkilendirme testleri}
+\subsection{Kimlik doğrulama ve konu izinleri}
+Broker MQTT 5.0 trafiğini TLS ile TCP 8883 üzerinde kabul eder. Her sensör ve \id{collector} ayrı bir test hesabı kullanır. Mosquitto 2.0.22 yapılandırması hesap doğrulaması için \id{password\_file}, konu erişimi için \id{acl\_file} kullanır. \id{sensor1} ve \id{sensor2} sırasıyla \runpath{campus/g10/sensor1/temperature} ve \runpath{campus/g10/sensor2/temperature} konularına yazabilir. Collector bu iki konuyu okuyabilir. Mosquitto'da anonim bağlantı kapalıdır.\src{ref:mosquitto}
+
+Sensör, saniyede bir JSON mesajı üretir. \id{sensor\_id} kaynağı, \id{seq} sıra numarasını, \id{sent\_at} UTC gönderim zamanını verir. \id{value} santigrat derece cinsinden ölçümü taşır. \id{experiment\_id} alanı her çalıştırmayı tanımlar. Collector alım zamanını ekler ve CSV'ye yazar.
+
+\subsection{Olumlu ve olumsuz testler}
+Çizelge~\ref{tab:acl} kimlik, sertifika ve konu kontrollerini gösterir. TLS zinciri ve sunucu adı hem sensörde hem collector'da doğrulandı. Yetkisiz yayınların reddi MQTT 5.0 \id{PUBACK} yanıtında ve broker logunda görüldü. Collector'a bu yayınlardan hiçbiri ulaşmadı. Ağ yalıtımı, hedef servisler çalışırken IP ve port üzerinden ayrıca test edildi.
+
+\begin{reporttable}{MQTT kabul testleri}{tab:acl}{@{}p{5.7cm}X@{}}
+Test & Gözlenen sonuç \\ \midrule
+sensor1 ve collector → broker:8883 & TLS 1.3 ve sertifikada \id{DNS:broker}. \\
+IP adresiyle bağlantı, güvenilmeyen CA & Sunucu adı uyuşmazlığı ve güven zinciri hatası. \\
+TCP 1883 & Bağlantı reddedildi. \\
+Anonim bağlantı ve yanlış parola & \id{CONNACK} 135, \id{Not authorized}. \\
+İki sensörün çapraz yayını ve collector yayını & Üç \id{PUBACK Not authorized}, üç \id{Denied PUBLISH}, sıfır teslim. \\
+İzinli konularda veri toplama & 60,00 s içinde 122 benzersiz mesaj ve 0 yinelenen kayıt. \\
+\end{reporttable}
+
+Kabul testinde her iki sensörden 61'er ölçüm geldi. Ortalama sıcaklıklar sırasıyla 24,45 °C ve 15,65 °C, medyan gecikmeler ise 0,74 ms ve 0,82 ms oldu. Bu kayıtlar QoS deneyinin verilerinden ayrı tutuldu.
+
+\sectionpage{Deney yöntemi ve metrikler}
+Çizelge~\ref{tab:profiles} deneylere uygulanan üç çıkış profilini gösterir. \id{netem.sh}, hedef adresi çözer ve \id{ip route get} ile çıkış arayüzünü seçer. Kural HTTP deneyinde \id{client1}'e, MQTT deneyinde iki sensöre uygulanır. Yalnız bu üç serviste \id{NET\_ADMIN} vardır. Profil öncesinde önceki kural kaldırılır. Ping ve \id{tc qdisc} çıktıları önce, uygulama sırasında ve kaldırma sonrasında kaydedilir. 50 ms ayarı çıkış yönüne eklenen gecikmedir. Ölçülen gidiş dönüş süresine temel RTT ve iki yöndeki trafik de etki eder.\src{ref:netem}
+
+\begin{reporttable}{Çıkış arayüzüne uygulanan profiller}{tab:profiles}{@{}l l l X@{}}
+Profil & Ek gecikme & Paket kaybı & Kullanım \\ \midrule
+P0 & Kural yok & Kural yok & Referans profil \\
+P1 & 50 ms & \%0 & Gecikme deneyi \\
+P2 & 50 ms & \%1 & Gecikme ve kayıp deneyi \\
+\end{reporttable}
+
+\subsection{HTTP benchmark'ı ve MQTT deney düzeni}
+\id{run-http.sh}, aynı istemciden ve aynı yoldan HTTP/1.1 ile her profilde üç tekrar yürütür. Her tekrarda 10 ısınma isteğini 100 ölçüm isteği izler. Ölçüm istekleri arasında 200 ms beklenir ve zaman aşımı 5 saniyedir. Bağlantı tekrar içinde kullanılır. Hata veya sunucu bağlantıyı kapatırsa yeni bağlantı açılır ve değişiklik CSV'ye kaydedilir.
+
+\id{run-mqtt.sh} üç profil, iki QoS düzeyi ve üç tekrar için toplam 18 çalıştırma yapar. Her çalıştırmada iki sensör, saniyede bir mesaj göndererek 120'şer mesaj üretir. Yayın, collector abonelik onayını aldıktan sonra başlar. Son yayından sonra geciken mesajlar için 15 saniye beklenir. Abonelik QoS 1'de tutulur. Yayınlarda \id{retain} kapalı, oturum başlangıcında \id{clean\_start} etkindir. Deney kimliği arka plandaki \id{live} yayınlarının ölçüm dosyasına girmesini önler.
+
+\subsection{Hesaplama ve kayıt}
+HTTP başarısı, HTTP 200 yanıtlarının tüm ölçüm denemelerine oranıdır. Gecikme istatistiklerine başarılı istekler girer. Başarısızlık ve zaman aşımı ayrıca sayılır. MQTT tesliminde benzersiz \id{(experiment\_id, sensor\_id, seq)} üçlülerinin sayısı, sensörlerin ürettiği mesaj sayısına bölünür. Yinelenenler ayrıca sayılır ve gecikme hesabında ilk alım zamanı kullanılır. MQTT gecikmesi, collector'daki alım zamanı ile sensördeki gönderim zamanı arasındaki farktır. p95, küçükten büyüğe sıralanan \(n\) gecikmenin \(\lceil 0{,}95n\rceil\). sırasında yer alan değerdir. Ham kayıtlar deney kimliği, profil, tekrar, UTC zaman ve süreyi içerir. Gecikmeler milisaniye cinsindendir.
+
+\sectionpage{Grafiklerle sonuçlar}
+\subsection{HTTP profilleri}
+Çizelge~\ref{tab:http-r} HTTP benchmark'ındaki dokuz tekrarın sonuçlarını gösterir. 900 isteğin tamamı HTTP 200 döndürdü. Zaman aşımı görülmedi.
+
+\begin{reporttable}{HTTP tekrarlarında başarı ve gecikme}{tab:http-r}{@{}lrrrrrrr@{}}
+Tekrar & Başarılı & Hata / aşım & Ort. (ms) & Medyan (ms) & p95 (ms) & Min (ms) & Maks (ms) \\ \midrule
+P0/1 & 100/100 & 0 / 0 & 1,62 & 1,11 & 1,74 & 0,84 & 42,52 \\
+P0/2 & 100/100 & 0 / 0 & 1,12 & 1,04 & 1,49 & 0,86 & 1,98 \\
+P0/3 & 100/100 & 0 / 0 & 1,65 & 1,21 & 1,74 & 0,88 & 41,80 \\
+P1/1 & 100/100 & 0 / 0 & 51,55 & 51,54 & 52,00 & 50,99 & 52,21 \\
+P1/2 & 100/100 & 0 / 0 & 52,04 & 51,59 & 52,15 & 51,06 & 92,68 \\
+P1/3 & 100/100 & 0 / 0 & 51,88 & 51,45 & 51,91 & 51,04 & 92,22 \\
+P2/1 & 100/100 & 0 / 0 & 52,06 & 51,63 & 52,30 & 51,08 & 92,80 \\
+P2/2 & 100/100 & 0 / 0 & 57,06 & 51,53 & 52,25 & 51,03 & 305,91 \\
+P2/3 & 100/100 & 0 / 0 & 57,22 & 51,65 & 52,65 & 50,98 & 310,12 \\
+\end{reporttable}
+
+Şekil~\ref{fig:http} profil başına üç tekrarın ortalamasını ve aralığını gösterir. Ortalama p95 P0'da 1,655 ms (1,49-1,74), P1'de 52,019 ms (51,91-52,15) ve P2'de 52,400 ms (52,25-52,65) oldu. P1 ile P0 arasındaki 50,364 ms fark H1'i destekledi.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.49\linewidth]{http_p95.png}\hfill
+\includegraphics[width=.49\linewidth]{http_success_rate.png}
+\caption{HTTP p95 gecikmesi ve başarı oranı. Sütunlar üç tekrarın ortalamasını, çubuk uçları alt ve üst sınırları gösterir}
+\label{fig:http}
+\end{figure}
+\FloatBarrier
+
+Kayıp profili p95'i sınırlı ölçüde değiştirirken, P2'deki en uzun yanıt 310,12 ms sürdü. P1'de en uzun yanıt 92,68 ms idi. P2 çıkış kuyruğunda 8 paket düştü. TCP yeniden iletimi gecikme artışını açıklayabilir. Deney sırasında bu bağlantılardan paket yakalanmadığı için tekil gecikmelerin nedeni belirlenemedi.
+
+\clearpage
+\subsection{MQTT teslimi ve QoS karşılaştırması}
+Collector, 18 çalıştırmada üretilen 4320 mesajın tamamını birer kez kaydetti. Şekil~\ref{fig:mqtt}, P0, P1 ve P2'de teslim oranının her iki QoS düzeyi için de yüzde 100 olduğunu gösterir. P0 referans profiliydi. P1 yalnızca gecikme ekledi. P2'de paket kaybı da uygulandı. MQTT'nin kullandığı TCP bağlantısı, QoS 0'da da kaybolan paketleri yeniden iletebilir. Bu mekanizma P2'de teslim oranının korunmasını açıklayabilir. Eşitlik H2'yi destekledi.\src{ref:mqtt}
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.49\linewidth]{mqtt_delivery_rate.png}\hfill
+\includegraphics[width=.49\linewidth]{mqtt_p95.png}
+\caption{MQTT teslim oranı ve p95 gecikmesinin QoS düzeylerine göre karşılaştırması}
+\label{fig:mqtt}
+\end{figure}
+\FloatBarrier
+
+Çizelge~\ref{tab:mqtt-group} her profil ve QoS düzeyi için üç tekrarın ortalamasını ve aralığını verir. QoS 0'da medyanların ortalaması P0'da 0,64 ms iken P1'de 50,69 ms, P2'de 50,86 ms oldu. QoS 1'de karşılık gelen değerler 0,71, 50,77 ve 50,91 ms'dir.
+
+\begin{reporttable}{MQTT gruplarında üç tekrarın ortalaması ve aralığı}{tab:mqtt-group}{@{}ll l X X X@{}}
+Profil & QoS & Teslim / yinelenen & Ortalama (ms) & Medyan (ms) & p95 (ms) \\ \midrule
+P0 & 0 & 720/720 / 0 & 0,65 (0,54-0,71) & 0,64 (0,53-0,70) & 1,05 (0,92-1,14) \\
+P0 & 1 & 720/720 / 0 & 0,72 (0,58-0,80) & 0,71 (0,60-0,78) & 1,09 (0,93-1,22) \\
+P1 & 0 & 720/720 / 0 & 50,69 (50,69-50,71) & 50,69 (50,68-50,70) & 51,10 (51,00-51,17) \\
+P1 & 1 & 720/720 / 0 & 50,92 (50,72-51,24) & 50,77 (50,72-50,82) & 51,48 (51,12-51,89) \\
+P2 & 0 & 720/720 / 0 & 53,76 (53,05-54,15) & 50,86 (50,82-50,93) & 51,38 (51,21-51,49) \\
+P2 & 1 & 720/720 / 0 & 54,44 (52,82-55,27) & 50,91 (50,72-51,02) & 51,50 (51,13-51,76) \\
+\end{reporttable}
+
+P2'de iki sensörün çıkış kuyruğunda 47 paket düştü. Sayaçlara ping ve arka plan trafiği de girdi. İlk alım gecikmesi P2'de 17 mesajda 200 ms'yi aştı. P0 ve P1'de bu süreyi aşan mesaj olmadı. Bu fark yeniden iletimle uyumlu. Deney sırasında paket yakalanmadığı için geciken mesajlar belirli bir yeniden iletimle eşleştirilemedi.
+
+\clearpage
+\subsection{MQTT tekrarlarının gecikme dağılımı}
+Çizelge~\ref{tab:mqtt-r} 18 çalıştırmanın gecikme istatistiklerini ayrı ayrı verir. Her çalıştırmada iki sensör 120'şer mesaj üretti. Gecikme hesabına her benzersiz mesajın ilk alımı katıldı.
+
+\begin{reporttable}{MQTT çalıştırmalarında ilk alım gecikmeleri}{tab:mqtt-r}{@{}llrrrrrr@{}}
+Profil & QoS & Tekrar & Ort. (ms) & Medyan (ms) & p95 (ms) & Min (ms) & Maks (ms) \\ \midrule
+P0 & 0 & 1 & 0,70 & 0,68 & 1,09 & 0,36 & 1,38 \\
+P0 & 0 & 2 & 0,71 & 0,70 & 1,14 & 0,29 & 1,43 \\
+P0 & 0 & 3 & 0,54 & 0,53 & 0,92 & 0,27 & 1,26 \\
+P0 & 1 & 1 & 0,58 & 0,60 & 0,93 & 0,28 & 1,44 \\
+P0 & 1 & 2 & 0,80 & 0,78 & 1,22 & 0,34 & 1,58 \\
+P0 & 1 & 3 & 0,80 & 0,75 & 1,12 & 0,59 & 1,94 \\
+P1 & 0 & 1 & 50,69 & 50,69 & 51,00 & 50,34 & 51,81 \\
+P1 & 0 & 2 & 50,71 & 50,70 & 51,17 & 50,28 & 51,68 \\
+P1 & 0 & 3 & 50,69 & 50,68 & 51,13 & 50,31 & 51,80 \\
+P1 & 1 & 1 & 50,81 & 50,76 & 51,43 & 50,31 & 52,22 \\
+P1 & 1 & 2 & 50,72 & 50,72 & 51,12 & 50,33 & 52,67 \\
+P1 & 1 & 3 & 51,24 & 50,82 & 51,89 & 50,33 & 86,00 \\
+P2 & 0 & 1 & 54,08 & 50,84 & 51,21 & 50,59 & 313,07 \\
+P2 & 0 & 2 & 54,15 & 50,93 & 51,49 & 50,57 & 306,67 \\
+P2 & 0 & 3 & 53,05 & 50,82 & 51,45 & 50,65 & 565,89 \\
+P2 & 1 & 1 & 55,27 & 51,02 & 51,76 & 50,65 & 302,79 \\
+P2 & 1 & 2 & 55,22 & 50,99 & 51,60 & 50,64 & 302,83 \\
+P2 & 1 & 3 & 52,82 & 50,72 & 51,13 & 50,35 & 302,72 \\
+\end{reporttable}
+
+En uzun gecikme 565,89 ms ile P2, QoS 0, 3. tekrarda görüldü. Aynı tekrarın medyanı 50,82 ms, p95'i 51,45 ms oldu. Özet CSV'leri, profil ve QoS düzeyi başına üç tekrarın ortalamasını ve aralığını içerir.
+
+\sectionpage{Kesinti analizi}
+Caddy, iki uygulama arasında \id{round\_robin} kullanır. Her iki saniyede bir \id{/health} sorgular ve HTTP 200 için bir saniye bekler. Deneyde \id{client1}, P0 profilinde saniyede bir istek gönderdi. Her tekrarda 90 istek ve bir saniye zaman aşımı kullanıldı. \id{app1} yaklaşık 30. saniyede durduruldu, 60. saniyede başlatıldı. Zaman referansı ilk isteğin başlangıcıdır.\src{ref:caddy}
+
+Çizelge~\ref{tab:fail}, üç tekrarda 270 isteğin 268'inin başarılı olduğunu gösterir. \id{app1} kapalıyken 88 başarılı isteğin tamamını \id{app2} yanıtladı. Bu sonuç, ikinci sunucunun hizmeti büyük ölçüde sürdürdüğünü gösterir.
+
+\begin{reporttable}{Kesinti tekrarlarının sonuçları}{tab:fail}{@{}rrrrrrrr@{}}
+Tekrar & Başarılı & Hata & Sinyal (s) & Durdu (s) & Başladı (s) & app2$^*$ & Toparlanma (ms) \\ \midrule
+1 & 90/90 & 0 & 30,104 & 30,195 & 60,198 & 30 & $^{\dagger}$ \\
+2 & 89/90 & 1 & 30,073 & 30,192 & 60,160 & 29 & 1811 \\
+3 & 89/90 & 1 & 30,074 & 30,162 & 60,159 & 29 & 2840 \\
+\end{reporttable}
+{\footnotesize\noindent $^*$ app1 kapalıyken app2'nin başarılı yanıt sayısı. $^{\dagger}$ Ölçüm çözünürlüğünde kesinti gözlenmedi.\par}
+
+Şekil~\ref{fig:fail} isteklerin saniyelik akışını gösterir. İlk tekrarda \id{app2} durmadan sonraki ilk isteği yanıtladı ve sağlık kontrolü bir sonraki istekten önce sorunu saptadı. İkinci ve üçüncü tekrarlarda birer istek zaman aşımına uğradı. Bir saniyelik istek aralığı daha kısa aksaklıkları kaçırabileceğinden ilk tekrarın sonucu ölçüm çözünürlüğüyle sınırlıdır.
+
+\chart[.86]{failover_timeline.png}{Kesinti sırasında her isteğin sonucu. Gri alan app1'in kapalı olduğu aralığı gösterir}{fig:fail}
+\FloatBarrier
+
+Toparlanma süresi, \id{die} olayından sonra beş ardışık başarılı isteğin ilkine kadar geçen süredir. İki ölçüm 1811-2840 ms arasında değişti ve ortalama 2325 ms oldu. \id{app1}, yeniden başlatıldıktan sonra üç tekrarda da yanıt verdi.
+
+\sectionpage{Hatalı denemeler, düzeltmeler ve sınırlılıklar}
+\subsection{İlk denemelerde karşılaşılan sorunlar}
+\textbf{Kesinti zamanlarının kaydı.} İlk denemeden sonra \id{docker events --since} ile \id{app1} olaylarını aradık. Sağlık kontrollerinin ürettiği olaylar Docker'ın tuttuğu son 256 kaydı doldurduğu için sorgu ilgili olayları döndürmedi. Bunun üzerine betiği kesintiden önce olayları canlı kaydedecek şekilde değiştirdik. Son deneyin her tekrarında \id{kill}, \id{die} ve \id{start} olayları kayda girdi.
+
+\textbf{Durdurma işleminin uzaması.} İlk denemede \id{app1} ve \id{client1} durdurma sinyaline zamanında yanıt veremediği için Docker süreçleri zorla kapattı. \id{init: true} ayarı eklendikten sonra sinyal uygulamalara ulaştı. Son deneyde sinyalin gönderildiği an ile sürecin sonlandığı anı ayrı kaydettik.
+
+\textbf{İlk kurulumun yarıda kalması.} Compose, imajları indirirken \id{concurrent map writes} hatası verdi. \id{up.sh} betiğini yeniden çalıştırınca kurulum tamamlandı.
+
+\subsection{Sonuçların sınırları}
+Caddy'nin kendisi tek hata noktasıdır. Kesinti deneyi yalnızca web sunucularından birinin durmasını kapsar. MQTT deneyinde oturumlar açık kaldı ve paket kaybı düşük düzeyde tutuldu. Daha ağır ağ koşullarında QoS farkını değerlendirmek için ayrı deney gerekir.
+
+HTTP ile MQTT aynı makinede ölçüldü. HTTP yanıt süresi gidiş ve dönüşü, MQTT gecikmesi gönderimden collector'a ulaşmaya kadar geçen süreyi kapsadığı için profiller her protokolün kendi P0 sonucuyla karşılaştırıldı. Arka plandaki \id{live} yayınları deney CSV'lerine girmedi ancak çıkış kuyruğu sayaçlarına yansıdı. Deneyler bitince üç deney arayüzünün de \id{noqueue} durumuna döndüğü doğrulandı.
+
+\sectionpage{Katkılar, kaynaklar ve yapay zekâ desteği}
+\subsection{Ekip katkıları}
+\textbf{Muhammed Efe Çetin}, Compose topolojisini ve web uygulamasını kurdu. Caddy'de HTTPS, yük dağıtımı ve sağlık kontrolünü yapılandırdı. Kurulum ve web testlerini hazırladı, ağ yalıtımını test etti ve paketleri yakaladı.
+
+\textbf{Arda Berat Kosor}, Mosquitto TLS ve konu izinlerini yapılandırdı. Sertifika ve yerel hesap üretimini, sensör modelini, collector servisini ve MQTT güvenlik testlerini hazırladı.
+
+\textbf{Arda İnanç}, \id{netem} profillerini ve HTTP ölçüm aracını hazırladı. Dokuz HTTP tekrarını yürüttü ve ham veriden p95 ile başarı oranı grafiklerini üretti.
+
+\textbf{Harun Dönder}, MQTT ve kesinti deneylerini otomatikleştirdi, 4320 mesajlık deney setini ve üç kesinti tekrarını yürüttü. Docker olaylarını canlı kaydeden düzeltmeyi ekledi, regresyon testlerini çalıştırdı ve dördüncü aşamanın sonuç bölümünü hazırladı. Ayrıntılı katkı dökümü \id{contributions.md} dosyasındadır.
+
+\subsection{Yapay zekâ kullanımı}
+Compose, Caddy ve Mosquitto yapılandırmaları, Python uygulama kodu ve test betikleri hazırlanırken yapay zekâ desteği alındı. Claude, MQTT ve kesinti deneylerinin planlanmasında ve ilgili betiklerin yazımında kullanıldı. Deneyler aynı makinede tekrarlanırken logları ham CSV dosyalarıyla karşılaştırmak ve grafikleri güncellemek için Codex'ten yararlandık. Sonuçları yorumlarken ve rapor metnini düzenlerken her iki aracı da kullandık. Tablolardaki sayıları deney kayıtlarından hesapladık.
+
+\clearpage
+\section*{KAYNAKÇA}
+\addcontentsline{toc}{section}{Kaynakça}
+\begin{enumerate}
+\item\label{ref:docker} Docker. \emph{Networking overview}. \url{https://docs.docker.com/engine/network/}
+\item\label{ref:caddy} Caddy. \emph{reverse\_proxy (Caddyfile directive)}. \url{https://caddyserver.com/docs/caddyfile/directives/reverse_proxy}
+\item\label{ref:mosquitto} Eclipse Mosquitto. \emph{mosquitto.conf man page}. \url{https://mosquitto.org/man/mosquitto-conf-5.html}
+\item\label{ref:netem} Linux man-pages. \emph{tc-netem(8)}. \url{https://man7.org/linux/man-pages/man8/tc-netem.8.html}
+\item\label{ref:tls} Rescorla, E. (2018). \emph{The Transport Layer Security (TLS) Protocol Version 1.3}. RFC 8446. \url{https://www.rfc-editor.org/info/rfc8446/}
+\item\label{ref:mqtt} OASIS. (2019). \emph{MQTT Version 5.0}. \url{https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html}
+\end{enumerate}
+
+\clearpage
+\appendix
+
+\refstepcounter{section}
+\section*{Ek \thesection. Kanıt dosyaları ve yeniden üretim}
+\addcontentsline{toc}{section}{Ek \thesection. Kanıt dosyaları ve yeniden üretim}
+\label{app:evidence}
+\begin{itemize}
+\renewcommand{\labelitemi}{\normalfont-}
+\item Temiz kurulum, sürüm listesi, son çıkış kuyruğu ve kapatma logları.\\
+\runpath{evidence/20270102T122058Z-final-acceptance/}
+\item DNS, ARP, TCP ve TLS paket kayıtları.\\
+\runpath{evidence/20270102T122108Z-pTXeSh/}
+\item HTTPS, ağ üyelikleri, yönlendirme tabloları ve erişim testleri.\\
+\runpath{evidence/20270102T131249Z-yQ3SVL/check.log}
+\item MQTT sertifika, parola ve konu izinleri ile veri toplama kanıtları.\\
+\runpath{evidence/20270102T131304Z-ZlwP93/check-mqtt.log}\\
+\runpath{results/raw/stage2_baseline_20270102T131323Z.csv}
+\end{itemize}
+
+Ham veriler aşağıdaki komutlarla yeniden analiz edilebilir. Sonuç tabloları ve grafikler \id{results/figures} altında oluşur. \id{evidence} dizinindeki loglar, çıkış profillerini, ping sonuçlarını ve Caddy olaylarını içerir.
+
+\begin{terminal}
+python3 scripts/analyze_http.py results/raw/http_20270102T122112Z
+python3 scripts/analyze_mqtt.py results/raw/mqtt_20270102T122559Z
+python3 scripts/analyze_failover.py results/raw/failover_20270102T130809Z
+\end{terminal}
+
+Ölçüm CSV'leri, rapordaki tablo ve grafiklerle karşılaştırıldı.
+\end{document}

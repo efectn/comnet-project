@@ -1,4 +1,4 @@
-# Akıllı Kampüs Ağı — Grup 10
+# Akıllı Kampüs Ağı - Grup 10
 
 Kampüs portalına iki istemciden de `https://portal.g10.test` adresiyle
 erişilir. Caddy, gelen istekleri iki web sunucusuna sırayla iletir.
@@ -124,7 +124,7 @@ silinmez.
 
 İlk betik (`check.sh`) web katmanı ağ ayarlarını, ad çözümlemeyi, HTTPS
 sertifikasını, yük dağıtımını ve istemcilerden arka uç sunucularına doğrudan
-erişim yasağını denetler. [Caddy kayıtlarından](evidence/20261226T231002Z-9SIwn7/proxy.log)
+erişim yasağını denetler. [Caddy kayıtlarından](evidence/20270102T131249Z-yQ3SVL/check.log)
 her iki istemcinin de HTTP 200 yanıtı aldığını doğrular. Yük dağıtımı
 testinde istek sırasını bozmamak için portala başka istek göndermeyin.
 
@@ -132,14 +132,14 @@ testinde istek sırasını bozmamak için portala başka istek göndermeyin.
 paketlerini kaydeder. Her çalıştırmada [evidence](evidence/) altında yeni bir
 dizin açılır. Aşağıdaki paket numaraları depodaki örnek kayıtlara aittir.
 
-- [DNS kaydında](evidence/20261226T225958Z-UT2nwz/dns.pcap) 1. paket
-  `portal.g10.test` sorgusunu, 2. paket ise `10.77.10.4` yanıtını içerir.
-  Bu adres, [test çıktısındaki](evidence/20261226T230019Z-bcrk44/check.log)
+- [DNS kaydında](evidence/20270102T122108Z-pTXeSh/dns.pcap) 1. paket
+  `portal.g10.test` sorgusunu, 2. paket ise `10.78.10.4` yanıtını içerir.
+  Bu adres, [test çıktısındaki](evidence/20270102T131249Z-yQ3SVL/check.log)
   proxy adresiyle eşleşir. Docker, konteynerlere IP adreslerini DHCP
   kullanmadan atar. Adları kendi DNS hizmetiyle (`127.0.0.11`) çözer.
   Bunun için ayrı bir yetkili DNS sunucusu kurulmaz.
-- [HTTPS kaydında](evidence/20261226T225958Z-UT2nwz/https.pcap) ilk iki
-  pakette istemci ARP ile proxy'nin MAC adresini öğrenir. 3–5. paketlerde
+- [HTTPS kaydında](evidence/20270102T122108Z-pTXeSh/https.pcap) ilk iki
+  pakette istemci ARP ile proxy'nin MAC adresini öğrenir. 3-5. paketlerde
   TCP bağlantısı kurulur. 6. pakette istemci `ClientHello` ile sunucu adını
   iletir. 8. pakette sunucu `ServerHello` ile TLS 1.3'ü seçer.
 
@@ -256,21 +256,24 @@ her tekrar iki sunucu da yanıt verirken başlar. Tek tekrar için
   sorgular ve yanıt vermeyen sunucuyu sıradan çıkarır. Bu mekanizma ikinci
   sunucuya yönlendirmedir; `app1` için yapılan bir onarım değildir.
 
-İki deneyin ham verileri `results/raw/`, özet tabloları ve grafikleri
+Deneylerin ham verileri `results/raw/`, özet tabloları ve grafikleri
 `results/figures/`, günlükleri `evidence/` altında kendi adlarıyla saklanır.
 
-Son ölçümlerin tabloları ve yorumları [docs/rapor-asama4.md](docs/rapor-asama4.md)
-dosyasındadır.
+## Son ölçümler
 
-## Teslim paketi
+2 Ocak 2027'de HTTP, MQTT ve kesinti deneyleri Arch Linux üzerinde Docker
+Engine 29.10.1 ve Compose 5.8.1 ile yeniden yürütüldü. Mevcut Docker
+ağlarıyla çakışmamak için kabul koşusu 10.78 ile başlayan alt ağları kullandı.
+Yukarıdaki varsayılan IP planı yeni kurulumlar için geçerlidir.
 
-Değişiklikler commit edildikten ve `rapor.pdf` depoya eklendikten sonra paket
-yalnızca Git'teki dosyalardan oluşturulur. Yerel anahtarlar ve parolalar
-pakete girmez:
+| Deney | Ham veri | Özet ve grafik | Günlük |
+|---|---|---|---|
+| HTTP | [CSV](results/raw/http_20270102T122112Z/) | [Özet](results/figures/http_20270102T122112Z/) | [Ağ profili](evidence/http_20270102T122112Z/) |
+| MQTT | [CSV](results/raw/mqtt_20270102T122559Z/) | [Özet](results/figures/mqtt_20270102T122559Z/) | [Ağ profili](evidence/mqtt_20270102T122559Z/) |
+| Kesinti | [CSV ve Docker olayları](results/raw/failover_20270102T130809Z/) | [Özet](results/figures/failover_20270102T130809Z/) | [Caddy](evidence/failover_20270102T130809Z/) |
 
-```bash
-git archive --format=zip -o BA_2026_2027_10.zip HEAD
-```
+[Son kabul kayıtları](evidence/20270102T122058Z-final-acceptance/) temiz
+kurulum, sürüm listesi, erişim ve profil temizliği kanıtlarını içerir.
 
 ## Durdurma ve temizleme
 

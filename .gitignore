@@ -7,3 +7,7 @@ config/mosquitto/generated/
 # Continuous output of the background collector, not an experiment.
 results/raw/mqtt_live_*.csv
 BA_*.zip
+/docs/rapor/rapor.aux
+/docs/rapor/rapor.fdb_latexmk
+/docs/rapor/rapor.fls
+/docs/rapor/rapor.log
