@@ -1,0 +1,166 @@
+evidence/20270102T131304Z-ZlwP93
+=== Versions and Compose status ===
+Linux 7.3.8-arch1-1 x86_64
+PRETTY_NAME="Arch Linux"
+Docker 29.10.1 / 29.10.1
+Docker Compose version 5.8.1
+Compose config OK
+NAME                              IMAGE                                 COMMAND                  SERVICE     CREATED          STATUS                    PORTS
+comnet-final-dqastm-app1-1        python:3.13.9-alpine3.22              "python /app/server.…"   app1        52 minutes ago   Up 45 seconds (healthy)   
+comnet-final-dqastm-app2-1        python:3.13.9-alpine3.22              "python /app/server.…"   app2        52 minutes ago   Up 52 minutes (healthy)   
+comnet-final-dqastm-broker-1      eclipse-mosquitto:2.0.22-openssl      "/bin/sh -ec 'mkdir …"   broker      52 minutes ago   Up 52 minutes (healthy)   1883/tcp
+comnet-final-dqastm-client1-1     comnet-final-dqastm-client:1.0.0      "sleep infinity"         client1     52 minutes ago   Up 52 minutes             
+comnet-final-dqastm-client2-1     comnet-final-dqastm-client:1.0.0      "sleep infinity"         client2     52 minutes ago   Up 52 minutes             
+comnet-final-dqastm-collector-1   comnet-final-dqastm-collector:1.0.0   "python -u /app/coll…"   collector   52 minutes ago   Up 51 minutes (healthy)   
+comnet-final-dqastm-proxy-1       caddy:2.10.2-alpine                   "caddy run --config …"   proxy       52 minutes ago   Up 51 minutes (healthy)   80/tcp, 443/tcp, 2019/tcp, 443/udp
+comnet-final-dqastm-sensor1-1     comnet-final-dqastm-sensor:1.0.0      "python -u /app/sens…"   sensor1     52 minutes ago   Up 51 minutes             
+comnet-final-dqastm-sensor2-1     comnet-final-dqastm-sensor:1.0.0      "python -u /app/sens…"   sensor2     52 minutes ago   Up 51 minutes             
+mosquitto version 2.0.22
+sensor Python 3.13.9 paho-mqtt 2.1.0
+collector Python 3.13.9 paho-mqtt 2.1.0
+=== Network membership, ip_forward, and host port checks ===
+comnet-final-dqastm_users internal=false [{"Subnet":"10.78.10.0/24","Gateway":"10.78.10.1"}] comnet-final-dqastm-client2-1=10.78.10.2/24 comnet-final-dqastm-client1-1=10.78.10.3/24 comnet-final-dqastm-proxy-1=10.78.10.4/24 
+comnet-final-dqastm_devices internal=false [{"Subnet":"10.78.20.0/24","Gateway":"10.78.20.1"}] comnet-final-dqastm-broker-1=10.78.20.2/24 comnet-final-dqastm-sensor2-1=10.78.20.3/24 comnet-final-dqastm-sensor1-1=10.78.20.4/24 
+comnet-final-dqastm_backend internal=true [{"Subnet":"10.78.30.0/24","Gateway":"10.78.30.1"}] comnet-final-dqastm-collector-1=10.78.30.5/24 comnet-final-dqastm-broker-1=10.78.30.3/24 comnet-final-dqastm-app1-1=10.78.30.4/24 comnet-final-dqastm-app2-1=10.78.30.2/24 comnet-final-dqastm-proxy-1=10.78.30.6/24 
+host_ports broker: none
+host_ports collector: none
+host_ports sensor1: none
+host_ports sensor2: none
+host_ports app1: none
+host_ports app2: none
+sensor1: comnet-final-dqastm_devices 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host proto kernel_lo 
+       valid_lft forever preferred_lft forever
+2: eth0@if134: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether d2:1a:53:64:c1:e7 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 10.78.20.4/24 brd 10.78.20.255 scope global eth0
+       valid_lft forever preferred_lft forever
+default via 10.78.20.1 dev eth0 
+10.78.20.0/24 dev eth0 proto kernel scope link src 10.78.20.4 
+sensor2: comnet-final-dqastm_devices 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host proto kernel_lo 
+       valid_lft forever preferred_lft forever
+2: eth0@if132: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 3e:f7:3b:91:0e:ff brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 10.78.20.3/24 brd 10.78.20.255 scope global eth0
+       valid_lft forever preferred_lft forever
+default via 10.78.20.1 dev eth0 
+10.78.20.0/24 dev eth0 proto kernel scope link src 10.78.20.3 
+collector: comnet-final-dqastm_backend 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+2: eth0@if133: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    link/ether 7e:a9:e7:2c:75:da brd ff:ff:ff:ff:ff:ff
+    inet 10.78.30.5/24 brd 10.78.30.255 scope global eth0
+       valid_lft forever preferred_lft forever
+10.78.30.0/24 dev eth0 scope link  src 10.78.30.5 
+broker: comnet-final-dqastm_backend comnet-final-dqastm_devices 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+2: eth0@if127: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    link/ether 5e:f1:f1:fa:cd:ac brd ff:ff:ff:ff:ff:ff
+    inet 10.78.20.2/24 brd 10.78.20.255 scope global eth0
+       valid_lft forever preferred_lft forever
+3: eth1@if128: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    link/ether 5e:8d:62:9c:d1:ab brd ff:ff:ff:ff:ff:ff
+    inet 10.78.30.3/24 brd 10.78.30.255 scope global eth1
+       valid_lft forever preferred_lft forever
+default via 10.78.20.1 dev eth0 
+10.78.20.0/24 dev eth0 scope link  src 10.78.20.2 
+10.78.30.0/24 dev eth1 scope link  src 10.78.30.3 
+=== Plain MQTT port 1883 disabled check ===
+Plain port 1883 closed as expected: [Errno 111] Connection refused
+=== TLS certificate chain and hostname verification ===
+TLS positive check from sensor1 -> broker:8883
+TLS ok: TLSv1.3 TLS_AES_256_GCM_SHA384 subject= ((('commonName', 'broker'),),) san= (('DNS', 'broker'),)
+TLS positive check from collector -> broker:8883
+TLS ok: TLSv1.3 TLS_AES_256_GCM_SHA384 subject= ((('commonName', 'broker'),),) san= (('DNS', 'broker'),)
+TLS negative hostname check from sensor1 -> 10.78.20.2:8883
+Hostname verification rejected IP as expected: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: IP address mismatch, certificate is not valid for '10.78.20.2'. (_ssl.c:1032)
+TLS negative untrusted CA check from sensor1 -> broker:8883
+Untrusted CA rejected as expected: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1032)
+=== Authentication and ACL authorization tests (application layer) ===
+Test: anonymous connection rejected
+MQTT connect rejected for sensor1: Not authorized
+anonymous exit_code=2
+Test: wrong password rejected
+MQTT connect rejected for sensor1: Not authorized
+wrong_password exit_code=2
+SUBSCRIBED topics=campus/g10/sensor1/temperature,campus/g10/sensor2/temperature qos=1 experiment_id=acl_probe_20270102T131306Z output=/tmp/acl_probe_20270102T131306Z.csv
+Test: sensor1 unauthorized publish to campus/g10/sensor2/temperature
+Connected sensor=sensor1 topic=campus/g10/sensor2/temperature qos=1 experiment_id=acl_probe_20270102T131306Z count=1
+Finished sensor=sensor1 published=1 rejected=1 errors=0
+Publish rejected by broker seq=1 mid=1 reason=Not authorized
+sensor1->sensor2_topic exit_code=3
+Test: sensor2 unauthorized publish to campus/g10/sensor1/temperature
+Connected sensor=sensor2 topic=campus/g10/sensor1/temperature qos=1 experiment_id=acl_probe_20270102T131306Z count=1
+Publish rejected by broker seq=1 mid=1 reason=Not authorized
+Finished sensor=sensor2 published=1 rejected=1 errors=0
+sensor2->sensor1_topic exit_code=3
+Test: collector unauthorized publish to campus/g10/sensor1/temperature
+collector publish PUBACK reason=Not authorized
+collector->sensor1_topic exit_code=3
+Received signal 15, stopping collector
+Collector finished recorded=0 output=/tmp/acl_probe_20270102T131306Z.csv
+Unauthorized probe CSV line count (header only = 1): 1
+--- Broker ACL log excerpts ---
+2027-01-02T13:13:06: Sending CONNACK to sensor1-3d262db5 (0, 135)
+2027-01-02T13:13:06: Client sensor1-3d262db5 disconnected, not authorised.
+2027-01-02T13:13:06: Sending CONNACK to sensor1-fcd6d488 (0, 135)
+2027-01-02T13:13:06: Client sensor1-fcd6d488 disconnected, not authorised.
+2027-01-02T13:13:07: Sending CONNACK to collector-6ba6d9fa (0, 0)
+2027-01-02T13:13:07: Sending CONNACK to sensor1-1b870d7f (0, 0)
+2027-01-02T13:13:07: Denied PUBLISH from sensor1-1b870d7f (d0, q1, r0, m1, 'campus/g10/sensor2/temperature', ... (130 bytes))
+2027-01-02T13:13:07: Sending CONNACK to sensor2-371958ca (0, 0)
+2027-01-02T13:13:07: Denied PUBLISH from sensor2-371958ca (d0, q1, r0, m1, 'campus/g10/sensor1/temperature', ... (130 bytes))
+2027-01-02T13:13:07: Sending CONNACK to collector-pubtest-8fcbb7c4 (0, 0)
+2027-01-02T13:13:07: Denied PUBLISH from collector-pubtest-8fcbb7c4 (d0, q1, r0, m1, 'campus/g10/sensor1/temperature', ... (140 bytes))
+Denied PUBLISH count in broker log: 3
+2027-01-02T13:13:07: Denied PUBLISH from sensor1-1b870d7f (d0, q1, r0, m1, 'campus/g10/sensor2/temperature', ... (130 bytes))
+2027-01-02T13:13:07: Denied PUBLISH from sensor2-371958ca (d0, q1, r0, m1, 'campus/g10/sensor1/temperature', ... (130 bytes))
+2027-01-02T13:13:07: Denied PUBLISH from collector-pubtest-8fcbb7c4 (d0, q1, r0, m1, 'campus/g10/sensor1/temperature', ... (140 bytes))
+=== Network isolation tests (L3/L4 layer, separate from ACL) ===
+Confirm target running: proxy -> app1 (http://10.78.30.4:8080/health)
+Negative isolation test: sensor1 -> app1 (10.78.30.4:8080)
+Blocked as expected: timed out
+Negative isolation test: sensor2 -> app1 (10.78.30.4:8080)
+Blocked as expected: timed out
+Confirm target running: proxy -> app2 (http://10.78.30.2:8080/health)
+Negative isolation test: sensor1 -> app2 (10.78.30.2:8080)
+Blocked as expected: timed out
+Negative isolation test: sensor2 -> app2 (10.78.30.2:8080)
+Blocked as expected: timed out
+Negative isolation test: client1 -> broker (devices 10.78.20.2:8883)
+Blocked as expected: timed out
+Negative isolation test: client1 -> broker (backend 10.78.30.3:8883)
+Blocked as expected: timed out
+=== 60-second end-to-end MQTT data collection test ===
+SUBSCRIBED topics=campus/g10/sensor1/temperature,campus/g10/sensor2/temperature qos=1 experiment_id=stage2_baseline_20270102T131323Z output=/data/raw/stage2_baseline_20270102T131323Z.csv
+Connected sensor=sensor1 topic=campus/g10/sensor1/temperature qos=0 experiment_id=stage2_baseline_20270102T131323Z count=61
+Connected sensor=sensor2 topic=campus/g10/sensor2/temperature qos=0 experiment_id=stage2_baseline_20270102T131323Z count=61
+Finished sensor=sensor1 published=61 rejected=0 errors=0
+Finished sensor=sensor2 published=61 rejected=0 errors=0
+Received signal 15, stopping collector
+Collector finished recorded=122 output=/data/raw/stage2_baseline_20270102T131323Z.csv
+CSV verified: /data/raw/stage2_baseline_20270102T131323Z.csv
+Total rows=122 unique=122 duplicates=0 span_s=60.00
+sensor1: count=61 temp_mean=24.45C temp_min=22.46C temp_max=26.02C lat_median=0.736ms lat_p95=1.049ms
+sensor2: count=61 temp_mean=15.65C temp_min=10.89C temp_max=21.29C lat_median=0.820ms lat_p95=0.998ms
+Collected CSV saved at: results/raw/stage2_baseline_20270102T131323Z.csv
+MQTT security, isolation, and 60s data collection checks passed

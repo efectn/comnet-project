@@ -1,0 +1,48 @@
+Linux 7.3.8-arch1-1 x86_64 GNU/Linux
+PRETTY_NAME="Arch Linux"
+2027-01-02T12:20:58Z
+Client:
+ Version:           29.10.1
+ API version:       1.57
+ Go version:        go1.27.4-X:nodwarf5
+ Git commit:        c48360f51c
+ Built:             Wed Nov 25 15:08:58 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+
+Server:
+ Engine:
+  Version:          29.10.1
+  API version:      1.57 (minimum version 1.40)
+  Go version:       go1.27.4-X:nodwarf5
+  Git commit:       54cd494d0b
+  Built:            Wed Nov 25 15:08:58 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.3
+  GitCommit:        4c315d1b6e22360ebab31214e9e4302f503988df.m
+ runc:
+  Version:          1.6.0
+  GitCommit:        
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+Docker Compose version 5.8.1
+OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)
+TShark (Wireshark) 5.0.0.
+Python 3.14.10, Matplotlib 3.11.2
+USERS_SUBNET=10.78.10.0/24
+DEVICES_SUBNET=10.78.20.0/24
+BACKEND_SUBNET=10.78.30.0/24
+Compose config OK
+NAME                              IMAGE                                 COMMAND                  SERVICE     CREATED         STATUS                   PORTS
+comnet-final-dqastm-app1-1        python:3.13.9-alpine3.22              "python /app/server.…"   app1        6 seconds ago   Up 5 seconds (healthy)   
+comnet-final-dqastm-app2-1        python:3.13.9-alpine3.22              "python /app/server.…"   app2        6 seconds ago   Up 5 seconds (healthy)   
+comnet-final-dqastm-broker-1      eclipse-mosquitto:2.0.22-openssl      "/bin/sh -ec 'mkdir …"   broker      6 seconds ago   Up 5 seconds (healthy)   1883/tcp
+comnet-final-dqastm-client1-1     comnet-final-dqastm-client:1.0.0      "sleep infinity"         client1     6 seconds ago   Up 5 seconds             
+comnet-final-dqastm-client2-1     comnet-final-dqastm-client:1.0.0      "sleep infinity"         client2     6 seconds ago   Up 5 seconds             
+comnet-final-dqastm-collector-1   comnet-final-dqastm-collector:1.0.0   "python -u /app/coll…"   collector   6 seconds ago   Up 3 seconds (healthy)   
+comnet-final-dqastm-proxy-1       caddy:2.10.2-alpine                   "caddy run --config …"   proxy       6 seconds ago   Up 2 seconds (healthy)   80/tcp, 443/tcp, 2019/tcp, 443/udp
+comnet-final-dqastm-sensor1-1     comnet-final-dqastm-sensor:1.0.0      "python -u /app/sens…"   sensor1     6 seconds ago   Up 2 seconds             
+comnet-final-dqastm-sensor2-1     comnet-final-dqastm-sensor:1.0.0      "python -u /app/sens…"   sensor2     6 seconds ago   Up 3 seconds             

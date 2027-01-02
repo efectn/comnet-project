@@ -1,0 +1,2 @@
+    1   0.000000     127.0.0.1 → 127.0.0.11   DNS 104 Standard query 0xb6fd A portal.g10.test OPT
+    2   0.000150 0.000150   127.0.0.11 → 127.0.0.1    DNS 112 Standard query response 0xb6fd A portal.g10.test A 10.78.10.4

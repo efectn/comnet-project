@@ -1,0 +1,21 @@
+P0_q0_r1: 240 messages recorded
+P0_q1_r1: 240 messages recorded
+P0_q0_r2: 240 messages recorded
+P0_q1_r2: 240 messages recorded
+P0_q0_r3: 240 messages recorded
+P0_q1_r3: 240 messages recorded
+P1_q0_r1: 240 messages recorded
+P1_q1_r1: 240 messages recorded
+P1_q0_r2: 240 messages recorded
+P1_q1_r2: 240 messages recorded
+P1_q0_r3: 240 messages recorded
+P1_q1_r3: 240 messages recorded
+P2_q0_r1: 240 messages recorded
+P2_q1_r1: 240 messages recorded
+P2_q0_r2: 240 messages recorded
+P2_q1_r2: 240 messages recorded
+P2_q0_r3: 240 messages recorded
+P2_q1_r3: 240 messages recorded
+Raw data: results/raw/mqtt_20270102T122559Z
+qdisc, ping and sensor logs: evidence/mqtt_20270102T122559Z
+Next: python3 scripts/analyze_mqtt.py results/raw/mqtt_20270102T122559Z

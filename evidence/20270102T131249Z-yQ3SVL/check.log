@@ -1,0 +1,300 @@
+Linux 7.3.8-arch1-1 x86_64
+PRETTY_NAME="Arch Linux"
+Docker 29.10.1 / 29.10.1
+Docker Compose version 5.8.1
+Compose config OK
+NAME                              IMAGE                                 COMMAND                  SERVICE     CREATED          STATUS                    PORTS
+comnet-final-dqastm-app1-1        python:3.13.9-alpine3.22              "python /app/server.…"   app1        51 minutes ago   Up 30 seconds (healthy)   
+comnet-final-dqastm-app2-1        python:3.13.9-alpine3.22              "python /app/server.…"   app2        51 minutes ago   Up 51 minutes (healthy)   
+comnet-final-dqastm-broker-1      eclipse-mosquitto:2.0.22-openssl      "/bin/sh -ec 'mkdir …"   broker      51 minutes ago   Up 51 minutes (healthy)   1883/tcp
+comnet-final-dqastm-client1-1     comnet-final-dqastm-client:1.0.0      "sleep infinity"         client1     51 minutes ago   Up 51 minutes             
+comnet-final-dqastm-client2-1     comnet-final-dqastm-client:1.0.0      "sleep infinity"         client2     51 minutes ago   Up 51 minutes             
+comnet-final-dqastm-collector-1   comnet-final-dqastm-collector:1.0.0   "python -u /app/coll…"   collector   51 minutes ago   Up 51 minutes (healthy)   
+comnet-final-dqastm-proxy-1       caddy:2.10.2-alpine                   "caddy run --config …"   proxy       51 minutes ago   Up 51 minutes (healthy)   80/tcp, 443/tcp, 2019/tcp, 443/udp
+comnet-final-dqastm-sensor1-1     comnet-final-dqastm-sensor:1.0.0      "python -u /app/sens…"   sensor1     51 minutes ago   Up 51 minutes             
+comnet-final-dqastm-sensor2-1     comnet-final-dqastm-sensor:1.0.0      "python -u /app/sens…"   sensor2     51 minutes ago   Up 51 minutes             
+v2.10.2 h1:g/gTYjGMD0dec+UgMw8SnfmJ3I9+M2TdvoRL/Ovu6U8=
+Python 3.13.9
+curl 8.14.1 (x86_64-alpine-linux-musl) libcurl/8.14.1 OpenSSL/3.5.10 zlib/1.3.1 brotli/1.1.1 zstd/1.6.0 c-ares/1.34.9 libidn2/2.3.7 libpsl/0.21.5 nghttp2/1.69.0
+Release-Date: 2025-06-04
+Protocols: dict file ftp ftps gopher gophers http https imap imaps ipfs ipns mqtt pop3 pop3s rtsp smb smbs smtp smtps telnet tftp ws wss
+Features: alt-svc AsynchDNS brotli HSTS HTTP2 HTTPS-proxy IDN IPv6 Largefile libz NTLM PSL SSL threadsafe TLS-SRP UnixSockets zstd
+DiG 9.20.30
+tcpdump version 4.99.5
+libpcap version 1.10.7 (64-bit time_t, with TPACKET_V3)
+OpenSSL 3.5.10 1 Dec 2026
+64-bit build, 64-bit time_t
+ip utility, iproute2-6.15.0
+OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)
+comnet-final-dqastm_users internal=false [{"Subnet":"10.78.10.0/24","Gateway":"10.78.10.1"}] comnet-final-dqastm-client2-1=10.78.10.2/24 comnet-final-dqastm-client1-1=10.78.10.3/24 comnet-final-dqastm-proxy-1=10.78.10.4/24 
+comnet-final-dqastm_devices internal=false [{"Subnet":"10.78.20.0/24","Gateway":"10.78.20.1"}] comnet-final-dqastm-broker-1=10.78.20.2/24 comnet-final-dqastm-sensor2-1=10.78.20.3/24 comnet-final-dqastm-sensor1-1=10.78.20.4/24 
+comnet-final-dqastm_backend internal=true [{"Subnet":"10.78.30.0/24","Gateway":"10.78.30.1"}] comnet-final-dqastm-collector-1=10.78.30.5/24 comnet-final-dqastm-broker-1=10.78.30.3/24 comnet-final-dqastm-app1-1=10.78.30.4/24 comnet-final-dqastm-app2-1=10.78.30.2/24 comnet-final-dqastm-proxy-1=10.78.30.6/24 
+client1: comnet-final-dqastm_users 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host proto kernel_lo 
+       valid_lft forever preferred_lft forever
+2: eth0@if131: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 9e:35:a0:a0:df:57 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 10.78.10.3/24 brd 10.78.10.255 scope global eth0
+       valid_lft forever preferred_lft forever
+default via 10.78.10.1 dev eth0 
+10.78.10.0/24 dev eth0 proto kernel scope link src 10.78.10.3 
+client2: comnet-final-dqastm_users 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host proto kernel_lo 
+       valid_lft forever preferred_lft forever
+2: eth0@if130: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default 
+    link/ether 86:87:97:22:86:6c brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 10.78.10.2/24 brd 10.78.10.255 scope global eth0
+       valid_lft forever preferred_lft forever
+default via 10.78.10.1 dev eth0 
+10.78.10.0/24 dev eth0 proto kernel scope link src 10.78.10.2 
+app1: comnet-final-dqastm_backend 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+2: eth0@if142: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    link/ether 46:a0:f7:53:ce:91 brd ff:ff:ff:ff:ff:ff
+    inet 10.78.30.4/24 brd 10.78.30.255 scope global eth0
+       valid_lft forever preferred_lft forever
+10.78.30.0/24 dev eth0 scope link  src 10.78.30.4 
+app2: comnet-final-dqastm_backend 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+2: eth0@if126: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    link/ether 4a:7e:f3:51:11:b8 brd ff:ff:ff:ff:ff:ff
+    inet 10.78.30.2/24 brd 10.78.30.255 scope global eth0
+       valid_lft forever preferred_lft forever
+10.78.30.0/24 dev eth0 scope link  src 10.78.30.2 
+proxy: comnet-final-dqastm_backend comnet-final-dqastm_users 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+2: eth0@if135: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    link/ether 9a:32:29:91:d0:a0 brd ff:ff:ff:ff:ff:ff
+    inet 10.78.30.6/24 brd 10.78.30.255 scope global eth0
+       valid_lft forever preferred_lft forever
+3: eth1@if136: <BROADCAST,MULTICAST,UP,LOWER_UP,M-DOWN> mtu 1500 qdisc noqueue state UP 
+    link/ether 02:1b:f4:35:5d:0b brd ff:ff:ff:ff:ff:ff
+    inet 10.78.10.4/24 brd 10.78.10.255 scope global eth1
+       valid_lft forever preferred_lft forever
+default via 10.78.10.1 dev eth1 
+10.78.10.0/24 dev eth1 scope link  src 10.78.10.4 
+10.78.30.0/24 dev eth0 scope link  src 10.78.30.6 
+app1-1  | 10.78.30.6 - - [02/Jan/2027 13:12:51] "GET /health HTTP/1.1" 200 -
+app1-1  | 10.78.30.6 - - [02/Jan/2027 13:12:53] "GET /health HTTP/1.1" 200 -
+app2-1  | 10.78.30.6 - - [02/Jan/2027 13:12:51] "GET /health HTTP/1.1" 200 -
+app2-1  | 10.78.30.6 - - [02/Jan/2027 13:12:53] "GET /health HTTP/1.1" 200 -
+client1 -> portal.g10.test
+
+; <<>> DiG 9.20.30 <<>> portal.g10.test A
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 48755
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+
+;; QUESTION SECTION:
+;portal.g10.test.		IN	A
+
+;; ANSWER SECTION:
+portal.g10.test.	600	IN	A	10.78.10.4
+
+;; Query time: 0 msec
+;; SERVER: 127.0.0.11#53(127.0.0.11) (UDP)
+;; WHEN: Sat Jan 02 13:12:54 UTC 2027
+;; MSG SIZE  rcvd: 64
+
+* Host portal.g10.test:443 was resolved.
+* IPv6: (none)
+* IPv4: 10.78.10.4
+*   Trying 10.78.10.4:443...
+* ALPN: curl offers h2,http/1.1
+} [5 bytes data]
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+} [1561 bytes data]
+*  CAfile: /etc/ssl/cert.pem
+*  CApath: /etc/ssl/certs
+{ [5 bytes data]
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+{ [1210 bytes data]
+* TLSv1.3 (IN), TLS change cipher, Change cipher spec (1):
+{ [1 bytes data]
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+{ [19 bytes data]
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+{ [934 bytes data]
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+{ [80 bytes data]
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+{ [36 bytes data]
+* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):
+} [1 bytes data]
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+} [36 bytes data]
+* SSL connection using TLSv1.3 / TLS_AES_128_GCM_SHA256 / X25519MLKEM768 / id-ecPublicKey
+* ALPN: server accepted h2
+* Server certificate:
+*  subject: 
+*  start date: Jan  2 12:21:05 2027 GMT
+*  expire date: Jan  3 00:21:05 2027 GMT
+*  subjectAltName: host "portal.g10.test" matched cert's "portal.g10.test"
+*  issuer: CN=Caddy Local Authority - ECC Intermediate
+*  SSL certificate verify ok.
+*   Certificate level 0: Public key type EC/prime256v1 (256/128 Bits/secBits), signed using ecdsa-with-SHA256
+*   Certificate level 1: Public key type EC/prime256v1 (256/128 Bits/secBits), signed using ecdsa-with-SHA256
+*   Certificate level 2: Public key type EC/prime256v1 (256/128 Bits/secBits), signed using ecdsa-with-SHA256
+* Connected to portal.g10.test (10.78.10.4) port 443
+* using HTTP/2
+* [HTTP/2] [1] OPENED stream for https://portal.g10.test/health
+* [HTTP/2] [1] [:method: GET]
+* [HTTP/2] [1] [:scheme: https]
+* [HTTP/2] [1] [:authority: portal.g10.test]
+* [HTTP/2] [1] [:path: /health]
+* [HTTP/2] [1] [user-agent: curl/8.14.1]
+* [HTTP/2] [1] [accept: */*]
+} [5 bytes data]
+> GET /health HTTP/2
+> Host: portal.g10.test
+> User-Agent: curl/8.14.1
+> Accept: */*
+> 
+{ [5 bytes data]
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+{ [122 bytes data]
+* Request completely sent off
+{ [5 bytes data]
+< HTTP/2 200 
+< alt-svc: h3=":443"; ma=2592000
+< content-type: text/plain; charset=utf-8
+< date: Sat, 02 Jan 2027 13:12:54 GMT
+< server: BaseHTTP/0.6 Python/3.13.9
+< via: 1.1 Caddy
+< content-length: 3
+< 
+{ [5 bytes data]
+* Connection #0 to host portal.g10.test left intact
+ok
+200
+app1 app2 app1 app2
+{"level":"info","ts":1798895574.9194307,"logger":"http.log.access","msg":"handled request","request":{"remote_ip":"10.78.10.3","remote_port":"36310","client_ip":"10.78.10.3","proto":"HTTP/2.0","method":"GET","host":"portal.g10.test","uri":"/","headers":{"User-Agent":["curl/8.14.1"],"Accept":["*/*"]},"tls":{"resumed":false,"version":772,"cipher_suite":4865,"proto":"h2","server_name":"portal.g10.test"}},"bytes_read":0,"user_id":"","duration":0.00057871,"size":5,"status":200,"resp_headers":{"Via":["1.1 Caddy"],"Alt-Svc":["h3=\":443\"; ma=2592000"],"Server":["BaseHTTP/0.6 Python/3.13.9"],"Date":["Sat, 02 Jan 2027 13:12:54 GMT"],"Content-Type":["text/plain; charset=utf-8"],"Content-Length":["5"]}}
+proxy -> app1 http://10.78.30.4:8080/health
+client1 -> http://10.78.30.4:8080/health
+curl: (28) Connection timed out after 2001 milliseconds
+proxy -> app2 http://10.78.30.2:8080/health
+client1 -> http://10.78.30.2:8080/health
+curl: (28) Connection timed out after 2001 milliseconds
+client2 -> portal.g10.test
+
+; <<>> DiG 9.20.30 <<>> portal.g10.test A
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 13683
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+
+;; QUESTION SECTION:
+;portal.g10.test.		IN	A
+
+;; ANSWER SECTION:
+portal.g10.test.	600	IN	A	10.78.10.4
+
+;; Query time: 1 msec
+;; SERVER: 127.0.0.11#53(127.0.0.11) (UDP)
+;; WHEN: Sat Jan 02 13:12:59 UTC 2027
+;; MSG SIZE  rcvd: 64
+
+* Host portal.g10.test:443 was resolved.
+* IPv6: (none)
+* IPv4: 10.78.10.4
+*   Trying 10.78.10.4:443...
+* ALPN: curl offers h2,http/1.1
+} [5 bytes data]
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+} [1561 bytes data]
+*  CAfile: /etc/ssl/cert.pem
+*  CApath: /etc/ssl/certs
+{ [5 bytes data]
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+{ [1210 bytes data]
+* TLSv1.3 (IN), TLS change cipher, Change cipher spec (1):
+{ [1 bytes data]
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+{ [19 bytes data]
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+{ [934 bytes data]
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+{ [80 bytes data]
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+{ [36 bytes data]
+* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):
+} [1 bytes data]
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+} [36 bytes data]
+* SSL connection using TLSv1.3 / TLS_AES_128_GCM_SHA256 / X25519MLKEM768 / id-ecPublicKey
+* ALPN: server accepted h2
+* Server certificate:
+*  subject: 
+*  start date: Jan  2 12:21:05 2027 GMT
+*  expire date: Jan  3 00:21:05 2027 GMT
+*  subjectAltName: host "portal.g10.test" matched cert's "portal.g10.test"
+*  issuer: CN=Caddy Local Authority - ECC Intermediate
+*  SSL certificate verify ok.
+*   Certificate level 0: Public key type EC/prime256v1 (256/128 Bits/secBits), signed using ecdsa-with-SHA256
+*   Certificate level 1: Public key type EC/prime256v1 (256/128 Bits/secBits), signed using ecdsa-with-SHA256
+*   Certificate level 2: Public key type EC/prime256v1 (256/128 Bits/secBits), signed using ecdsa-with-SHA256
+* Connected to portal.g10.test (10.78.10.4) port 443
+* using HTTP/2
+* [HTTP/2] [1] OPENED stream for https://portal.g10.test/health
+* [HTTP/2] [1] [:method: GET]
+* [HTTP/2] [1] [:scheme: https]
+* [HTTP/2] [1] [:authority: portal.g10.test]
+* [HTTP/2] [1] [:path: /health]
+* [HTTP/2] [1] [user-agent: curl/8.14.1]
+* [HTTP/2] [1] [accept: */*]
+} [5 bytes data]
+> GET /health HTTP/2
+> Host: portal.g10.test
+> User-Agent: curl/8.14.1
+> Accept: */*
+> 
+{ [5 bytes data]
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+{ [122 bytes data]
+* Request completely sent off
+{ [5 bytes data]
+< HTTP/2 200 
+< alt-svc: h3=":443"; ma=2592000
+< content-type: text/plain; charset=utf-8
+< date: Sat, 02 Jan 2027 13:12:59 GMT
+< server: BaseHTTP/0.6 Python/3.13.9
+< via: 1.1 Caddy
+< content-length: 3
+< 
+{ [5 bytes data]
+* Connection #0 to host portal.g10.test left intact
+ok
+200
+app2 app1 app2 app1
+{"level":"info","ts":1798895580.0985484,"logger":"http.log.access","msg":"handled request","request":{"remote_ip":"10.78.10.2","remote_port":"56226","client_ip":"10.78.10.2","proto":"HTTP/2.0","method":"GET","host":"portal.g10.test","uri":"/","headers":{"User-Agent":["curl/8.14.1"],"Accept":["*/*"]},"tls":{"resumed":false,"version":772,"cipher_suite":4865,"proto":"h2","server_name":"portal.g10.test"}},"bytes_read":0,"user_id":"","duration":0.000595771,"size":5,"status":200,"resp_headers":{"Via":["1.1 Caddy"],"Alt-Svc":["h3=\":443\"; ma=2592000"],"Server":["BaseHTTP/0.6 Python/3.13.9"],"Date":["Sat, 02 Jan 2027 13:13:00 GMT"],"Content-Type":["text/plain; charset=utf-8"],"Content-Length":["5"]}}
+proxy -> app1 http://10.78.30.4:8080/health
+client2 -> http://10.78.30.4:8080/health
+curl: (28) Connection timed out after 2001 milliseconds
+proxy -> app2 http://10.78.30.2:8080/health
+client2 -> http://10.78.30.2:8080/health
+curl: (28) Connection timed out after 2001 milliseconds
+Web and isolation checks passed

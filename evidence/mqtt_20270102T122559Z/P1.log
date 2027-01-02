@@ -1,0 +1,124 @@
+== before profile ==
+-- sensor1
+target=broker address=10.78.20.2 interface=eth0
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.78.20.2) 56(84) bytes of data.
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=1 ttl=64 time=0.029 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=2 ttl=64 time=0.072 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=3 ttl=64 time=0.049 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=4 ttl=64 time=0.075 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=5 ttl=64 time=0.059 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4086ms
+rtt min/avg/max/mdev = 0.029/0.056/0.075/0.016 ms
+-- sensor2
+target=broker address=10.78.20.2 interface=eth0
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.78.20.2) 56(84) bytes of data.
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=1 ttl=64 time=0.029 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=2 ttl=64 time=0.063 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=3 ttl=64 time=0.055 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=4 ttl=64 time=0.086 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=5 ttl=64 time=0.041 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4086ms
+rtt min/avg/max/mdev = 0.029/0.054/0.086/0.019 ms
+== profile P1 applied ==
+-- sensor1
+target=broker address=10.78.20.2 interface=eth0
+qdisc netem 8005: root refcnt 21 limit 1000 delay 50ms seed 13214547966630004624
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.78.20.2) 56(84) bytes of data.
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=1 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=2 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=3 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=4 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=5 ttl=64 time=50.1 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4004ms
+rtt min/avg/max/mdev = 50.058/50.064/50.073/0.005 ms
+-- sensor2
+target=broker address=10.78.20.2 interface=eth0
+qdisc netem 8006: root refcnt 21 limit 1000 delay 50ms seed 9839413966234565690
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.78.20.2) 56(84) bytes of data.
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=1 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=2 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=3 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=4 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=5 ttl=64 time=50.1 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4004ms
+rtt min/avg/max/mdev = 50.058/50.081/50.099/0.014 ms
+== after measurements ==
+-- sensor1
+target=broker address=10.78.20.2 interface=eth0
+qdisc netem 8005: root refcnt 21 limit 1000 delay 50ms seed 13214547966630004624
+ Sent 422252 bytes 2028 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.78.20.2) 56(84) bytes of data.
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=1 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=2 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=3 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=4 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=5 ttl=64 time=50.1 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4004ms
+rtt min/avg/max/mdev = 50.057/50.081/50.098/0.014 ms
+-- sensor2
+target=broker address=10.78.20.2 interface=eth0
+qdisc netem 8006: root refcnt 21 limit 1000 delay 50ms seed 9839413966234565690
+ Sent 422163 bytes 2028 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.78.20.2) 56(84) bytes of data.
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=1 ttl=64 time=50.6 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=2 ttl=64 time=50.6 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=3 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=4 ttl=64 time=50.4 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=5 ttl=64 time=50.1 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4006ms
+rtt min/avg/max/mdev = 50.091/50.370/50.620/0.224 ms
+== profile removed ==
+-- sensor1
+target=broker address=10.78.20.2 interface=eth0
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.78.20.2) 56(84) bytes of data.
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=1 ttl=64 time=0.035 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=2 ttl=64 time=0.050 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=3 ttl=64 time=0.054 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=4 ttl=64 time=0.055 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=5 ttl=64 time=0.111 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4077ms
+rtt min/avg/max/mdev = 0.035/0.061/0.111/0.026 ms
+-- sensor2
+target=broker address=10.78.20.2 interface=eth0
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING broker (10.78.20.2) 56(84) bytes of data.
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=1 ttl=64 time=0.042 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=2 ttl=64 time=0.073 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=3 ttl=64 time=0.082 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=4 ttl=64 time=0.086 ms
+64 bytes from comnet-final-dqastm-broker-1.comnet-final-dqastm_devices (10.78.20.2): icmp_seq=5 ttl=64 time=0.081 ms
+
+--- broker ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4092ms
+rtt min/avg/max/mdev = 0.042/0.072/0.086/0.015 ms

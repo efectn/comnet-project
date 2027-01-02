@@ -1,0 +1,60 @@
+== before profile ==
+target=portal.g10.test address=10.78.10.4 interface=eth0
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING portal.g10.test (10.78.10.4) 56(84) bytes of data.
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=1 ttl=64 time=0.041 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=2 ttl=64 time=0.063 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=3 ttl=64 time=0.076 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=4 ttl=64 time=0.107 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=5 ttl=64 time=0.057 ms
+
+--- portal.g10.test ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4085ms
+rtt min/avg/max/mdev = 0.041/0.068/0.107/0.022 ms
+== profile P2 applied ==
+target=portal.g10.test address=10.78.10.4 interface=eth0
+qdisc netem 8004: root refcnt 21 limit 1000 delay 50ms loss 1% seed 11865838766385233862
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING portal.g10.test (10.78.10.4) 56(84) bytes of data.
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=1 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=2 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=3 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=4 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=5 ttl=64 time=50.1 ms
+
+--- portal.g10.test ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4005ms
+rtt min/avg/max/mdev = 50.084/50.087/50.099/0.005 ms
+== after measurements ==
+target=portal.g10.test address=10.78.10.4 interface=eth0
+qdisc netem 8004: root refcnt 21 limit 1000 delay 50ms loss 1% seed 11865838766385233862
+ Sent 79870 bytes 686 pkt (dropped 8, overlimits 0 requeues 0) 
+ backlog 108b 2p requeues 0
+PING portal.g10.test (10.78.10.4) 56(84) bytes of data.
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=1 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=2 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=3 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=4 ttl=64 time=50.1 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=5 ttl=64 time=50.1 ms
+
+--- portal.g10.test ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4000ms
+rtt min/avg/max/mdev = 50.071/50.098/50.130/0.020 ms
+== profile removed ==
+target=portal.g10.test address=10.78.10.4 interface=eth0
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+PING portal.g10.test (10.78.10.4) 56(84) bytes of data.
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=1 ttl=64 time=0.043 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=2 ttl=64 time=0.079 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=3 ttl=64 time=0.043 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=4 ttl=64 time=0.048 ms
+64 bytes from comnet-final-dqastm-proxy-1.comnet-final-dqastm_users (10.78.10.4): icmp_seq=5 ttl=64 time=0.061 ms
+
+--- portal.g10.test ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4113ms
+rtt min/avg/max/mdev = 0.043/0.054/0.079/0.013 ms

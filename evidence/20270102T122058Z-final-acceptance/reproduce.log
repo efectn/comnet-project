@@ -1,0 +1,35 @@
+P0 r1: success=100.0% median=1.11 p95=1.74 timeouts=0
+P0 r2: success=100.0% median=1.04 p95=1.49 timeouts=0
+P0 r3: success=100.0% median=1.21 p95=1.74 timeouts=0
+P1 r1: success=100.0% median=51.54 p95=51.99 timeouts=0
+P1 r2: success=100.0% median=51.59 p95=52.15 timeouts=0
+P1 r3: success=100.0% median=51.45 p95=51.91 timeouts=0
+P2 r1: success=100.0% median=51.63 p95=52.30 timeouts=0
+P2 r2: success=100.0% median=51.53 p95=52.25 timeouts=0
+P2 r3: success=100.0% median=51.65 p95=52.65 timeouts=0
+Summary and figures: results/figures/http_20270102T122112Z
+P0 QoS0 r1: 240/240 delivered, duplicates=0 median=0.68 p95=1.09
+P0 QoS0 r2: 240/240 delivered, duplicates=0 median=0.70 p95=1.14
+P0 QoS0 r3: 240/240 delivered, duplicates=0 median=0.53 p95=0.92
+P0 QoS1 r1: 240/240 delivered, duplicates=0 median=0.59 p95=0.93
+P0 QoS1 r2: 240/240 delivered, duplicates=0 median=0.78 p95=1.22
+P0 QoS1 r3: 240/240 delivered, duplicates=0 median=0.75 p95=1.11
+P1 QoS0 r1: 240/240 delivered, duplicates=0 median=50.69 p95=51.00
+P1 QoS0 r2: 240/240 delivered, duplicates=0 median=50.70 p95=51.17
+P1 QoS0 r3: 240/240 delivered, duplicates=0 median=50.68 p95=51.13
+P1 QoS1 r1: 240/240 delivered, duplicates=0 median=50.76 p95=51.43
+P1 QoS1 r2: 240/240 delivered, duplicates=0 median=50.72 p95=51.12
+P1 QoS1 r3: 240/240 delivered, duplicates=0 median=50.82 p95=51.88
+P2 QoS0 r1: 240/240 delivered, duplicates=0 median=50.84 p95=51.21
+P2 QoS0 r2: 240/240 delivered, duplicates=0 median=50.93 p95=51.49
+P2 QoS0 r3: 240/240 delivered, duplicates=0 median=50.82 p95=51.45
+P2 QoS1 r1: 240/240 delivered, duplicates=0 median=51.02 p95=51.76
+P2 QoS1 r2: 240/240 delivered, duplicates=0 median=50.99 p95=51.60
+P2 QoS1 r3: 240/240 delivered, duplicates=0 median=50.72 p95=51.12
+Experiments: 18, produced messages: 4320
+Summary and figures: results/figures/mqtt_20270102T122559Z
+repeat=1, attempts=90, success_rate=100.0, failed_count=0, timeout_count=0, stop_signal_s=30.1, stopped_s=30.2, started_s=60.2, recovery_ms=no outage observed at the measurement resolution, app1_replies_while_stopped=0, app2_replies_while_stopped=30, app1_return_ms=6801.7
+repeat=2, attempts=90, success_rate=98.9, failed_count=1, timeout_count=1, stop_signal_s=30.1, stopped_s=30.2, started_s=60.2, recovery_ms=1810.7, app1_replies_while_stopped=0, app2_replies_while_stopped=29, app1_return_ms=1840.3
+repeat=3, attempts=90, success_rate=98.9, failed_count=1, timeout_count=1, stop_signal_s=30.1, stopped_s=30.2, started_s=60.2, recovery_ms=2839.9, app1_replies_while_stopped=0, app2_replies_while_stopped=29, app1_return_ms=2841.2
+Summary and figures: results/figures/failover_20270102T130809Z
+Altı PNG ve özet CSV dosyaları bağımsız üretimde bire bir eşleşti.

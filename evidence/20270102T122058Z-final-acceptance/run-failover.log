@@ -1,0 +1,34 @@
+target=portal.g10.test address=10.78.10.4 interface=eth0
+qdisc noqueue 0: root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+ Container comnet-final-dqastm-app1-1 Stopping 
+ Container comnet-final-dqastm-app1-1 Stopped 
+ Container comnet-final-dqastm-app1-1 Starting 
+ Container comnet-final-dqastm-app1-1 Started 
+failover_20270102T130809Z_r1: 90 requests, 0 failed
+timestamp,event
+1798895322836091522,kill
+1798895322926972067,die
+1798895352930323388,start
+ Container comnet-final-dqastm-app1-1 Stopping 
+ Container comnet-final-dqastm-app1-1 Stopped 
+ Container comnet-final-dqastm-app1-1 Starting 
+ Container comnet-final-dqastm-app1-1 Started 
+failover_20270102T130809Z_r2: 90 requests, 1 failed
+timestamp,event
+1798895416192033430,kill
+1798895416311288842,die
+1798895446278726138,start
+ Container comnet-final-dqastm-app1-1 Stopping 
+ Container comnet-final-dqastm-app1-1 Stopped 
+ Container comnet-final-dqastm-app1-1 Starting 
+ Container comnet-final-dqastm-app1-1 Started 
+failover_20270102T130809Z_r3: 90 requests, 1 failed
+timestamp,event
+1798895509584204500,kill
+1798895509672070132,die
+1798895539668829783,start
+Raw data: results/raw/failover_20270102T130809Z
+Proxy logs: evidence/failover_20270102T130809Z
+Next: python3 scripts/analyze_failover.py results/raw/failover_20270102T130809Z

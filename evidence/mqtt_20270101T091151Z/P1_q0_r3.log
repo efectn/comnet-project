@@ -1,7 +1,0 @@
-SUBSCRIBED topics=campus/g10/sensor1/temperature,campus/g10/sensor2/temperature qos=1 experiment_id=mqtt_20270101T091151Z_P1_q0_r3 output=/data/raw/mqtt_20270101T091151Z/P1_q0_r3.csv
-Received signal 15, stopping collector
-Collector finished recorded=240 output=/data/raw/mqtt_20270101T091151Z/P1_q0_r3.csv
-Connected sensor=sensor1 topic=campus/g10/sensor1/temperature qos=0 experiment_id=mqtt_20270101T091151Z_P1_q0_r3 count=120
-Finished sensor=sensor1 published=120 rejected=0 errors=0
-Connected sensor=sensor2 topic=campus/g10/sensor2/temperature qos=0 experiment_id=mqtt_20270101T091151Z_P1_q0_r3 count=120
-Finished sensor=sensor2 published=120 rejected=0 errors=0
