@@ -76,19 +76,19 @@ def plot(runs, path):
     figure, axes = plt.subplots(len(runs), sharex=True, squeeze=False,
                                 figsize=(10, 1 + 1.7 * len(runs)))
     for axis, (name, requests, events) in zip(axes[:, 0], runs):
-        axis.axvspan(events["die"], events["start"], color="#efefef", label="app1 stopped")
+        axis.axvspan(events["die"], events["start"], color="#efefef", label="app1 kapalı")
         for outcome, (row, color, marker) in OUTCOMES.items():
             times = [r["time"] for r in requests if r["outcome"] == outcome]
             axis.scatter(times, [row] * len(times), color=color, marker=marker, s=28,
-                         label="failed request" if outcome == "failed" else f"success ({outcome})")
+                         label="Başarısız istek" if outcome == "failed" else f"{outcome} yanıtı")
         axis.set_yticks([row for row, _, _ in OUTCOMES.values()],
-                        ["success: app1", "success: app2", "failed"])
+                        ["app1 yanıtı", "app2 yanıtı", "Başarısız"])
         axis.set_ylim(-0.6, 2.6)
-        axis.set_title(f"Repeat {name}", loc="left", fontsize=10)
+        axis.set_title(f"Tekrar {name}", loc="left", fontsize=10)
         axis.spines[["top", "right"]].set_visible(False)
-    axes[-1, 0].set_xlabel("Seconds since the first request")
+    axes[-1, 0].set_xlabel("İlk istekten sonra geçen süre (s)")
     axes[-1, 0].set_xticks(range(0, 91, 10))
-    figure.suptitle("HTTP request outcome per second while app1 is stopped")
+    figure.suptitle("app1 kesintisi sırasında HTTP isteklerinin sonucu")
     handles, labels = axes[0, 0].get_legend_handles_labels()
     figure.legend(handles, labels, loc="lower center", ncols=4, frameon=False)
     figure.tight_layout(rect=(0, 0.06, 1, 1))

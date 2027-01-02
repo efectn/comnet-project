@@ -18,7 +18,10 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 ping_portal() {
-    docker compose exec -T "$client" sh -ec 'ping -c 5 "$PORTAL"'
+    docker compose exec -T "$client" sh -ec '
+        # No ICMP replies can be a valid observation on a lossy profile.
+        ping -c 5 "$PORTAL" || [ "$?" -eq 1 ]
+    '
 }
 
 url="https://$(docker compose exec -T "$client" printenv PORTAL)/"

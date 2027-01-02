@@ -9,8 +9,9 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
 
-from analyze_http import LATENCY, latency_stats, write_csv
+from analyze_http import LATENCY, format_chart_value, latency_stats, write_csv
 
 METRICS = ["delivery_rate", "missing_count", "duplicate_count", *LATENCY]
 COLORS = {"0": "#257de0", "1": "#f47230"}
@@ -51,6 +52,7 @@ def plot(groups, metric, label, path):
     profiles = sorted({g["profile"] for g in groups})
     levels = sorted({g["qos"] for g in groups})
     width = 0.3
+    decimals = 2 if metric == "delivery_rate" else 3
     figure, axis = plt.subplots(figsize=(7, 4.2))
     for level_no, qos in enumerate(levels):
         bars = [g for g in groups if g["qos"] == qos]
@@ -65,13 +67,14 @@ def plot(groups, metric, label, path):
         axis.bar(positions, means, width, yerr=errors, capsize=4, label=f"QoS {qos}",
                  color=COLORS[qos], error_kw={"ecolor": "#666666", "elinewidth": 1})
         for x, mean, high in zip(positions, means, highs):
-            axis.annotate(f"{mean:.2f}", (x, high), xytext=(0, 4),
+            axis.annotate(format_chart_value(mean, decimals), (x, high), xytext=(0, 4),
                           textcoords="offset points", ha="center", fontsize=9)
     axis.set_xticks(range(len(profiles)), profiles)
     axis.margins(y=0.12)
-    axis.set_xlabel("Network profile")
+    axis.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}".replace(".", ",")))
+    axis.set_xlabel("Ağ profili")
     axis.set_ylabel(label)
-    axis.set_title(f"MQTT {label} (mean and min-max of repeats)", fontsize=11, pad=28)
+    axis.set_title("MQTT - Tekrarların ortalaması ve aralığı", fontsize=11, pad=28)
     axis.spines[["top", "right"]].set_visible(False)
     axis.yaxis.grid(True, color="#e7e7e7")
     axis.set_axisbelow(True)
@@ -109,9 +112,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     write_csv(out / "summary_repeats.csv", repeats)
     write_csv(out / "summary_profiles.csv", groups)
-    plot(groups, "delivery_rate", "unique delivery rate (%)", out / "mqtt_delivery_rate.png")
-    plot(groups, "median_ms", "median latency (ms)", out / "mqtt_median.png")
-    plot(groups, "p95_ms", "p95 latency (ms)", out / "mqtt_p95.png")
+    plot(groups, "delivery_rate", "Benzersiz teslim oranı (%)", out / "mqtt_delivery_rate.png")
+    plot(groups, "median_ms", "Medyan gecikme (ms)", out / "mqtt_median.png")
+    plot(groups, "p95_ms", "p95 gecikmesi (ms)", out / "mqtt_p95.png")
 
     for r in repeats:
         print(f"{r['profile']} QoS{r['qos']} r{r['repeat']}: {r['unique']}/{r['produced']} "
